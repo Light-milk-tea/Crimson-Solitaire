@@ -1,0 +1,8 @@
+{
+  "CRIMSON_SOLITAIRE_CARD_C4.title": "C4",
+  "CRIMSON_SOLITAIRE_CARD_C4.description": "造成 {Damage} 点伤害。\n回合结束时，如果这张牌还在手牌里，对你造成 {Explosion} 点伤害。",
+  "CRIMSON_SOLITAIRE_CARD_FROZEN.title": "冻结",
+  "CRIMSON_SOLITAIRE_CARD_FROZEN.description": "不能打出。保留。",
+  "CRIMSON_SOLITAIRE_CARD_ORIGINIUM_CRYSTAL.title": "源石结晶",
+  "CRIMSON_SOLITAIRE_CARD_ORIGINIUM_CRYSTAL.description": "回合结束时，如果这张牌还在手牌里，失去 {HpLoss} 点生命。"
+}

@@ -1,0 +1,8 @@
+{
+  "CRIMSON_SOLITAIRE_CARD_C4.title": "C4",
+  "CRIMSON_SOLITAIRE_CARD_C4.description": "Deal {Damage} damage.\nAt the end of your turn, if this card is still in your hand, take {Explosion} damage.",
+  "CRIMSON_SOLITAIRE_CARD_FROZEN.title": "Frozen",
+  "CRIMSON_SOLITAIRE_CARD_FROZEN.description": "Unplayable. Retain.",
+  "CRIMSON_SOLITAIRE_CARD_ORIGINIUM_CRYSTAL.title": "Originium Crystal",
+  "CRIMSON_SOLITAIRE_CARD_ORIGINIUM_CRYSTAL.description": "At the end of your turn, if this card is still in your hand, lose {HpLoss} HP."
+}
