@@ -1,0 +1,36 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/Core/Nodes/Combat/NCreatureVisuals.cs" id="1_script"]
+[ext_resource type="SpineSkeletonDataResource" path="res://CrimsonSolitaire/spines/enemy_1081_sotisd/enemy_1081_sotisd_skel_data.tres" id="2_skel_data"]
+
+[node name="ReunionGuerrillaShieldGuardCreatureVisuals" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Visuals" type="SpineSprite" parent="." owner="."]
+unique_name_in_owner = true
+skeleton_data_res = ExtResource("2_skel_data")
+preview_skin = "default"
+preview_animation = "Idle"
+position = Vector2(-20.9444, 0)
+scale = Vector2(-0.8056, 0.8056)
+
+[node name="Bounds" type="Control" parent="." owner="."]
+unique_name_in_owner = true
+position = Vector2(-175.074, -317.926)
+size = Vector2(350.148, 317.926)
+
+[node name="IntentPos" type="Marker2D" parent="." owner="."]
+unique_name_in_owner = true
+position = Vector2(0, -362.926)
+
+[node name="CenterPos" type="Marker2D" parent="." owner="."]
+unique_name_in_owner = true
+position = Vector2(0, -158.963)
+
+[node name="OrbPos" type="Marker2D" parent="." owner="."]
+unique_name_in_owner = true
+position = Vector2(0, -222.333)
+
+[node name="TalkPos" type="Marker2D" parent="." owner="."]
+unique_name_in_owner = true
+position = Vector2(87, -269.593)

@@ -1,0 +1,376 @@
+{
+  "enemies": [
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/heavy_defender.tscn",
+      "enemy": "enemy_1006_shield",
+      "pages": [
+        "enemy_1006_shield.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/originium_slug.tscn",
+      "enemy": "enemy_1007_slime",
+      "pages": [
+        "enemy_1007_slime.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/originium_slug_alpha.tscn",
+      "enemy": "enemy_1007_slime_2",
+      "pages": [
+        "enemy_1007_slime_2.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/reunion_soldier.tscn",
+      "enemy": "enemy_1002_nsabr",
+      "pages": [
+        "enemy_1002_nsabr.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/cocktail_thrower.tscn",
+      "enemy": "enemy_1028_mocock",
+      "pages": [
+        "enemy_1028_mocock.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/shielded_soldier.tscn",
+      "enemy": "enemy_1029_shdsbr",
+      "pages": [
+        "enemy_1029_shdsbr.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/crownslayer.tscn",
+      "enemy": "enemy_1502_crowns",
+      "pages": [
+        "enemy_1502_crowns.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/big_bob.tscn",
+      "enemy": "enemy_1001_bigbo",
+      "pages": [
+        "enemy_1001_bigbo.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/w_mercenary.tscn",
+      "enemy": "enemy_1504_cqbw",
+      "pages": [
+        "enemy_1504_cqbw.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_guerrilla_fighter.tscn",
+      "enemy": "enemy_1078_sotisc",
+      "pages": [
+        "enemy_1078_sotisc.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_guerrilla_hound.tscn",
+      "enemy": "enemy_1077_sotihd",
+      "pages": [
+        "enemy_1077_sotihd.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_guerrilla_sniper.tscn",
+      "enemy": "enemy_1079_sotisp",
+      "pages": [
+        "enemy_1079_sotisp.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_guerrilla_herald.tscn",
+      "enemy": "enemy_1080_sotidp",
+      "pages": [
+        "enemy_1080_sotidp.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_guerrilla_mortar_gunner.tscn",
+      "enemy": "enemy_1082_soticn",
+      "pages": [
+        "enemy_1082_soticn.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_guerrilla_shield_guard.tscn",
+      "enemy": "enemy_1081_sotisd",
+      "pages": [
+        "enemy_1081_sotisd.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_guerrilla_assaulter.tscn",
+      "enemy": "enemy_1083_sotiab",
+      "pages": [
+        "enemy_1083_sotiab.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_guerrilla_sarkaz_warrior.tscn",
+      "enemy": "enemy_1084_sotidm",
+      "pages": [
+        "enemy_1084_sotidm.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_guerrilla_sarkaz_caster.tscn",
+      "enemy": "enemy_1085_sotiwz",
+      "pages": [
+        "enemy_1085_sotiwz.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/lurker.tscn",
+      "enemy": "enemy_1009_lurker",
+      "pages": [
+        "enemy_1009_lurker.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_ice_slug.tscn",
+      "enemy": "enemy_1067_snslime",
+      "pages": [
+        "enemy_1067_snslime.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_yeti_icecleaver.tscn",
+      "enemy": "enemy_1069_icebrk",
+      "pages": [
+        "enemy_1069_icebrk.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_frost_drone.tscn",
+      "enemy": "enemy_1042_frostd",
+      "pages": [
+        "enemy_1042_frostd.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_phantom_drone.tscn",
+      "enemy": "enemy_1070_iced",
+      "pages": [
+        "enemy_1070_iced.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_yeti_caster.tscn",
+      "enemy": "enemy_1068_snmage",
+      "pages": [
+        "enemy_1068_snmage.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_yeti_operative.tscn",
+      "enemy": "enemy_1064_snsbr",
+      "pages": [
+        "enemy_1064_snsbr.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_yeti_sniper.tscn",
+      "enemy": "enemy_1066_snbow",
+      "pages": [
+        "enemy_1066_snbow.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_frostfang.tscn",
+      "enemy": "enemy_1065_snwolf",
+      "pages": [
+        "enemy_1065_snwolf.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_spec_ops_caster.tscn",
+      "enemy": "enemy_1038_lunmag",
+      "pages": [
+        "enemy_1038_lunmag.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/chernobog/scenes/creature_visuals/reunion_arts_master.tscn",
+      "enemy": "enemy_1041_lazerd",
+      "pages": [
+        "enemy_1041_lazerd.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/roaring_flare/scenes/creature_visuals/ursus_crossbowman.tscn",
+      "enemy": "enemy_1109_uabone",
+      "pages": [
+        "enemy_1109_uabone.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/roaring_flare/scenes/creature_visuals/ursus_armored_caster.tscn",
+      "enemy": "enemy_1110_uamord",
+      "pages": [
+        "enemy_1110_uamord.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/roaring_flare/scenes/creature_visuals/ursus_commando.tscn",
+      "enemy": "enemy_1111_ucommd",
+      "pages": [
+        "enemy_1111_ucommd.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/nameless_knight.tscn",
+      "enemy": "enemy_1099_nbkght",
+      "pages": [
+        "enemy_1099_nbkght.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/training_pincerbeast.tscn",
+      "enemy": "enemy_1100_scorpn",
+      "pages": [
+        "enemy_1100_scorpn.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/howling_apprentice.tscn",
+      "enemy": "enemy_1101_plkght",
+      "pages": [
+        "enemy_1101_plkght.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/bloodboil_apprentice.tscn",
+      "enemy": "enemy_1103_wdkght",
+      "pages": [
+        "enemy_1103_wdkght.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/bloodboil_elite.tscn",
+      "enemy": "enemy_1103_wdkght_2",
+      "pages": [
+        "enemy_1103_wdkght_2.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/snow_doe.tscn",
+      "enemy": "enemy_2014_csicer",
+      "pages": [
+        "enemy_2014_csicer.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/frost_stag.tscn",
+      "enemy": "enemy_2015_csicem",
+      "pages": [
+        "enemy_2015_csicem.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/wandering_puppet.tscn",
+      "enemy": "enemy_2013_csbot",
+      "pages": [
+        "enemy_2013_csbot.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/the_abandoned.tscn",
+      "enemy": "enemy_2005_axetro",
+      "pages": [
+        "enemy_2005_axetro.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/lucien.tscn",
+      "enemy": "enemy_2016_csphtm",
+      "pages": [
+        "enemy_2016_csphtm.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/ominous_shade.tscn",
+      "enemy": "enemy_2017_csphts",
+      "pages": [
+        "enemy_2017_csphts.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/sad_lock.tscn",
+      "enemy": "enemy_2018_csdoll",
+      "pages": [
+        "enemy_2018_csdoll.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/laughing_audience.tscn",
+      "enemy": "enemy_2009_csaudc",
+      "pages": [
+        "enemy_2009_csaudc.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/crimson_singer.tscn",
+      "enemy": "enemy_2010_csdcr",
+      "pages": [
+        "enemy_2010_csdcr.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/theater_assembly.tscn",
+      "enemy": "enemy_2011_csppt",
+      "pages": [
+        "enemy_2011_csppt.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/little_surprise.tscn",
+      "enemy": "enemy_2012_csbln",
+      "pages": [
+        "enemy_2012_csbln.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/ghost.tscn",
+      "enemy": "enemy_1008_ghost",
+      "pages": [
+        "enemy_1008_ghost.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/bully.tscn",
+      "enemy": "enemy_1058_traink",
+      "pages": [
+        "enemy_1058_traink.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/sicilian.tscn",
+      "enemy": "enemy_1055_ganman",
+      "pages": [
+        "enemy_1055_ganman.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/bruiser.tscn",
+      "enemy": "enemy_1056_ganwar",
+      "pages": [
+        "enemy_1056_ganwar.png"
+      ]
+    },
+    {
+      "scene": "CrimsonSolitaire/dark_age/scenes/creature_visuals/veteran_bruiser.tscn",
+      "enemy": "enemy_1056_ganwar_2",
+      "pages": [
+        "enemy_1056_ganwar_2.png"
+      ]
+    }
+  ],
+  "missing": []
+}
