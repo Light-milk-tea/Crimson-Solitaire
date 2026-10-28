@@ -1,0 +1,16 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+path="res://CrimsonSolitaire/_imported/bingkuai_03.png-d97300a345ee5c6f61d7c46a6468b3c3.ctex"
+
+[deps]
+
+source_file="res://CrimsonSolitaire/ak/vfx/tex/bingkuai_03.png"
+dest_files=["res://CrimsonSolitaire/_imported/bingkuai_03.png-d97300a345ee5c6f61d7c46a6468b3c3.ctex"]
+
+[params]
+
+compress/mode=0
+mipmaps/generate=false
+process/fix_alpha_border=true

@@ -1,0 +1,16 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+path="res://CrimsonSolitaire/_imported/smoke_16.png-7605877d4a31fbcfed4e86a043fd63c7.ctex"
+
+[deps]
+
+source_file="res://CrimsonSolitaire/ak/vfx/tex/smoke_16.png"
+dest_files=["res://CrimsonSolitaire/_imported/smoke_16.png-7605877d4a31fbcfed4e86a043fd63c7.ctex"]
+
+[params]
+
+compress/mode=0
+mipmaps/generate=false
+process/fix_alpha_border=true

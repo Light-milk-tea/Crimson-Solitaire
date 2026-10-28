@@ -1,0 +1,16 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+path="res://CrimsonSolitaire/_imported/fire_23.png-1bfd6a71a08e557fb7cef8d3db41c7f8.ctex"
+
+[deps]
+
+source_file="res://CrimsonSolitaire/ak/vfx/tex/fire_23.png"
+dest_files=["res://CrimsonSolitaire/_imported/fire_23.png-1bfd6a71a08e557fb7cef8d3db41c7f8.ctex"]
+
+[params]
+
+compress/mode=0
+mipmaps/generate=false
+process/fix_alpha_border=true

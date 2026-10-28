@@ -1,0 +1,16 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+path="res://CrimsonSolitaire/_imported/dilie_30.png-36c96e4bda63cf906937d69a99241e40.ctex"
+
+[deps]
+
+source_file="res://CrimsonSolitaire/ak/vfx/tex/dilie_30.png"
+dest_files=["res://CrimsonSolitaire/_imported/dilie_30.png-36c96e4bda63cf906937d69a99241e40.ctex"]
+
+[params]
+
+compress/mode=0
+mipmaps/generate=false
+process/fix_alpha_border=true

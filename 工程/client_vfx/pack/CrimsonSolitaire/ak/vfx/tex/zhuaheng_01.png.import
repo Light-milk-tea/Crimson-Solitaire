@@ -1,0 +1,16 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+path="res://CrimsonSolitaire/_imported/zhuaheng_01.png-027dd63ad2589ddc3a236792f2a43345.ctex"
+
+[deps]
+
+source_file="res://CrimsonSolitaire/ak/vfx/tex/zhuaheng_01.png"
+dest_files=["res://CrimsonSolitaire/_imported/zhuaheng_01.png-027dd63ad2589ddc3a236792f2a43345.ctex"]
+
+[params]
+
+compress/mode=0
+mipmaps/generate=false
+process/fix_alpha_border=true
