@@ -1,0 +1,17 @@
+{
+  "id": "CrimsonSolitaire",
+  "name": "明日方舟：傀影与猩红孤钻",
+  "author": "玩家动力",
+  "description": "以《明日方舟》集成战略「傀影与猩红孤钻」为主题的幕变体。第一幕「落阳庭院」使用原作敌人的骨骼动画与攻击音效。装有 Act Like It 2 时，可在第一幕开始前选择它。联机时所有玩家都需要安装。\nAn act variant based on Arknights Integrated Strategies, Phantom and Crimson Solitaire. Act 1, Sunset Courtyard, uses the original enemy skeletons and attack sounds. With Act Like It 2 you can choose it before act 1. All players need this mod in multiplayer.",
+  "version": "0.1.0",
+  "min_game_version": "0.111.0",
+  "has_pck": true,
+  "has_dll": true,
+  "affects_gameplay": true,
+  "dependencies": [
+    {
+      "id": "STS2-RitsuLib",
+      "min_version": "0.6.10"
+    }
+  ]
+}
