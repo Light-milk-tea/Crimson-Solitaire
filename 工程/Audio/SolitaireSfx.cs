@@ -37,6 +37,12 @@ internal static class SolitaireSfx
             return;
         }
 
+        // 原版获得格挡会播 event:/sfx/block_gain。这里再叠一层技能音会盖过它。
+        if (clip == "e_skill_buff")
+        {
+            volume = Math.Min(volume, 0.22f);
+        }
+
         try
         {
             Node? host = Host();
