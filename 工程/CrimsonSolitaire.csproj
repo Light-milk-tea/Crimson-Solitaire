@@ -6,7 +6,7 @@
     <LangVersion>latest</LangVersion>
     <RootNamespace>CrimsonSolitaire</RootNamespace>
     <AssemblyName>CrimsonSolitaire</AssemblyName>
-    <RitsuLibReferenceTarget>0.111.0</RitsuLibReferenceTarget>
+    <RitsuLibReferenceTarget>0.114.0</RitsuLibReferenceTarget>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <GenerateDependencyFile>false</GenerateDependencyFile>

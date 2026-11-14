@@ -73,6 +73,12 @@ public abstract class SolitaireActTemplate<TVanilla> : ModActTemplate, ISolitair
             .ToArray();
     }
 
+    public void DropVanillaEvents()
+    {
+        _rooms.events.RemoveAll(evt =>
+            evt.GetType().Namespace?.StartsWith("CrimsonSolitaire.", StringComparison.Ordinal) != true);
+    }
+
     public void RepairEmptyEncounterPools(Rng rng)
     {
         bool normalEmpty = _rooms.normalEncounters.Count == 0;
@@ -117,7 +123,10 @@ public abstract class SolitaireActTemplate<TVanilla> : ModActTemplate, ISolitair
 
     public void WarnIfEncounterPoolsEmpty()
     {
-        if (_rooms.normalEncounters.Count == 0 || _rooms.eliteEncounters.Count == 0)
+        RunState? run = RunManager.Instance.DebugOnlyGetState();
+        bool multiplayer = run != null && run.Players.Count > 1;
+        int rooms = GetNumberOfRooms(multiplayer);
+        if ((rooms > 0 && _rooms.normalEncounters.Count == 0) || _rooms.eliteEncounters.Count == 0)
         {
             Log.Error($"[CrimsonSolitaire] {Id.Entry}: 生成的遭遇池是空的。普通 {_rooms.normalEncounters.Count}，精英 {_rooms.eliteEncounters.Count}。", 2);
         }
