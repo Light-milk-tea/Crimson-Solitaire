@@ -31,12 +31,19 @@ public sealed class OriginiumSlug : SolitaireMonster
 
     private int CorrodeDamage => Deadly(3, 2);
 
+    public override async Task AfterAddedToRoom()
+    {
+        await base.AfterAddedToRoom();
+        await ApplyPower<SlugBurstPower>(Creature, Deadly(8, 6));
+    }
+
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
         MoveState bite = new("BITE_MOVE", _ => Strike(BiteDamage, sfx: "e_imp_general_w", effect: "common_enemy_hit_01"), new SingleAttackIntent(BiteDamage));
         MoveState corrode = new("CORRODE_MOVE", Corrode, new SingleAttackIntent(CorrodeDamage), new DebuffIntent(false));
-        MoveState squirm = new("SQUIRM_MOVE", Squirm, new DefendIntent());
-        return RandomCycle("SLUG_RANDOM", bite, corrode, squirm);
+        bite.FollowUpState = corrode;
+        corrode.FollowUpState = bite;
+        return Chain(bite, corrode);
     }
 
     private async Task Corrode(IReadOnlyList<Creature> targets)
@@ -46,12 +53,6 @@ public sealed class OriginiumSlug : SolitaireMonster
         {
             await PowerCmd.Apply<WeakPower>(new ThrowingPlayerChoiceContext(), target, 1, Creature, null, false);
         }
-    }
-
-    private async Task Squirm(IReadOnlyList<Creature> targets)
-    {
-        SolitaireSfx.Play("e_skill_buff");
-        await GainBlock(4);
     }
 }
 
@@ -88,7 +89,7 @@ public sealed class OriginiumSlugAlpha : SolitaireMonster
 
     private async Task Squirm(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await GainBlock(6);
     }
 }
@@ -212,7 +213,7 @@ public sealed class MobileShieldSoldier : SolitaireMonster
 
     private async Task Raise(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await GainBlock(10);
         await ApplyPower<RiotGearPower>(Creature, 1);
     }
@@ -372,7 +373,7 @@ public sealed class BigBob : SolitaireMonster
 
     private async Task Refit(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         RiotGearPower? plates = Creature.GetPower<RiotGearPower>();
         int cap = _plateCap > 0 ? _plateCap : PlateCap;
         if (plates == null)

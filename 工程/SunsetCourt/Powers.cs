@@ -132,7 +132,7 @@ public sealed class VengeancePower : ModPowerTemplate
 
     protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromPower<StrengthPower>()];
 
-    public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, bool wasRemovalPrevented, float deathAnimLength)
+    public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, CardModel? source, bool wasRemovalPrevented, float deathAnimLength)
     {
         if (wasRemovalPrevented || !creature.IsDead || creature == Owner || creature.Side != Owner.Side || Owner.IsDead)
         {
@@ -260,6 +260,18 @@ public sealed class ColdPower : ModPowerTemplate
 
         await CardPileCmd.AddToCombatAndPreview<Frozen>([target], PileType.Hand, 1, null, CardPilePosition.Bottom);
         await PowerCmd.Apply<FrozenMarkPower>(new ThrowingPlayerChoiceContext(), target, 1, source, null, false);
+        if (source.CombatState == null)
+        {
+            return;
+        }
+
+        foreach (Creature ally in source.CombatState.GetTeammatesOf(source).Append(source))
+        {
+            if (ally.IsAlive && ally.Monster is FrostStag stag)
+            {
+                await stag.RefreshIntent();
+            }
+        }
     }
 
     public static bool IsFrozen(Creature creature) => creature.GetPower<FrozenMarkPower>() != null;
@@ -287,7 +299,7 @@ public sealed class IceBurstPower : ModPowerTemplate
 
     protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromCard<Frozen>()];
 
-    public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, bool wasRemovalPrevented, float deathAnimLength)
+    public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, CardModel? source, bool wasRemovalPrevented, float deathAnimLength)
     {
         if (wasRemovalPrevented || creature != Owner || Owner.CombatState == null)
         {
@@ -383,7 +395,7 @@ public sealed class CasterArmorPower : ModPowerTemplate
 
     public override decimal ModifyDamageMultiplicative(Creature? target, decimal amount, ValueProp props, Creature? dealer, CardModel? cardSource, CardPlay? cardPlay)
     {
-        if (target != Owner || amount <= 0m || (props & ValueProp.Move) == 0)
+        if (target != Owner || amount <= 0m || cardSource?.Type != CardType.Attack)
         {
             return 1m;
         }
@@ -427,6 +439,39 @@ public sealed class FrostAuraPower : ModPowerTemplate
         }
 
         return 1m - (DynamicVars["DamageDecrease"].BaseValue / 100m);
+    }
+}
+
+public sealed class SlugBurstPower : ModPowerTemplate
+{
+    public override PowerAssetProfile AssetProfile => new(
+        "res://CrimsonSolitaire/dark_age/images/powers/originium_arts_power.png",
+        "res://CrimsonSolitaire/dark_age/images/powers/originium_arts_power.png");
+
+    public override PowerType Type => PowerType.Buff;
+
+    public override PowerStackType StackType => PowerStackType.Counter;
+
+    public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, CardModel? source, bool wasRemovalPrevented, float deathAnimLength)
+    {
+        if (wasRemovalPrevented || creature != Owner || Owner.CombatState == null || Amount <= 0)
+        {
+            return;
+        }
+
+        List<Creature> players = Owner.CombatState.GetOpponentsOf(Owner).Where(opponent => opponent.IsAlive).ToList();
+        foreach (Creature player in players)
+        {
+            await CreatureCmd.Damage(choiceContext, [player], Amount, ValueProp.Move, Owner);
+        }
+
+        foreach (Creature ally in Owner.CombatState.GetTeammatesOf(Owner))
+        {
+            if (ally.IsAlive && ally.Monster is RatKing king)
+            {
+                king.NoteSlugDown();
+            }
+        }
     }
 }
 
@@ -478,7 +523,7 @@ public sealed class HowlingArmorPower : ModPowerTemplate
 
 public sealed class BloodboilPower : ModPowerTemplate
 {
-    public const int MaxStacks = 10;
+    public const int MaxStacks = 5;
 
     public override PowerAssetProfile AssetProfile => new(
         "res://CrimsonSolitaire/dark_age/images/powers/armor_tear_power.png",
@@ -488,7 +533,7 @@ public sealed class BloodboilPower : ModPowerTemplate
 
     public override PowerStackType StackType => PowerStackType.Counter;
 
-    public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, bool wasRemovalPrevented, float deathAnimLength)
+    public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, CardModel? source, bool wasRemovalPrevented, float deathAnimLength)
     {
         if (wasRemovalPrevented || Owner.IsDead || creature.IsPlayer || creature == Owner || Amount >= MaxStacks)
         {
@@ -554,8 +599,8 @@ public sealed class RampagePower : ModPowerTemplate
 public sealed class NeuralInjuryPower : ModPowerTemplate
 {
     public override PowerAssetProfile AssetProfile => new(
-        "res://CrimsonSolitaire/dark_age/images/powers/originium_arts_power.png",
-        "res://CrimsonSolitaire/dark_age/images/powers/originium_arts_power.png");
+        "res://CrimsonSolitaire/dark_age/images/powers/neural_injury_power.png",
+        "res://CrimsonSolitaire/dark_age/images/powers/neural_injury_power.png");
 
     public override PowerType Type => PowerType.Debuff;
 
@@ -606,6 +651,8 @@ public sealed class PhantomVeilPower : ModPowerTemplate
 
 public sealed class DollRetortPower : ModPowerTemplate
 {
+    private bool _answered;
+
     public override PowerAssetProfile AssetProfile => new(
         "res://CrimsonSolitaire/dark_age/images/powers/armor_tear_power.png",
         "res://CrimsonSolitaire/dark_age/images/powers/armor_tear_power.png");
@@ -614,25 +661,42 @@ public sealed class DollRetortPower : ModPowerTemplate
 
     public override PowerStackType StackType => PowerStackType.Counter;
 
+    public override Task BeforeSideTurnStart(PlayerChoiceContext choiceContext, CombatSide side, IReadOnlyList<Creature> participants, ICombatState combatState)
+    {
+        if (side == CombatSide.Player)
+        {
+            _answered = false;
+        }
+
+        return Task.CompletedTask;
+    }
+
     public override async Task AfterDamageReceived(PlayerChoiceContext choiceContext, Creature target, DamageResult result, ValueProp props, Creature? dealer, CardModel? cardSource)
     {
-        if (target != Owner || Owner.IsDead)
+        if (_answered || target != Owner || Owner.IsDead || result.UnblockedDamage <= 0 || dealer?.Player == null || cardSource?.Type != CardType.Attack)
         {
             return;
         }
 
-        await PowerCmd.ModifyAmount(choiceContext, this, 1, Owner, null, false);
-        if (Amount < 4)
-        {
-            return;
-        }
-
-        await PowerCmd.ModifyAmount(choiceContext, this, -Amount, Owner, null, false);
+        _answered = true;
+        Flash();
+        int bite = Math.Max(1, Amount);
         foreach (Creature foe in target.CombatState?.GetOpponentsOf(Owner).Where(creature => creature.IsAlive) ?? [])
         {
-            await CreatureCmd.Damage(choiceContext, foe, 8, ValueProp.Move, null, null);
+            await CreatureCmd.Damage(choiceContext, [foe], bite, ValueProp.Move, Owner);
         }
     }
+}
+
+public sealed class CurtainCallPower : ModPowerTemplate
+{
+    public override PowerAssetProfile AssetProfile => new(
+        "res://CrimsonSolitaire/dark_age/images/powers/originium_arts_power.png",
+        "res://CrimsonSolitaire/dark_age/images/powers/originium_arts_power.png");
+
+    public override PowerType Type => PowerType.Buff;
+
+    public override PowerStackType StackType => PowerStackType.Counter;
 }
 
 public sealed class EngagePower : ModPowerTemplate

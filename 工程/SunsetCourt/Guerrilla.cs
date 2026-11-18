@@ -57,7 +57,7 @@ public sealed class GuerrillaHound : SolitaireMonster
 
     private async Task Prowl(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await GainBlock(5);
         await ApplyStrength(2);
     }
@@ -136,7 +136,7 @@ public sealed class GuerrillaHerald : SolitaireMonster
 
     private async Task Rally(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await GiveBlock(OtherAllies().Append(Creature), RallyBlock);
     }
 }
@@ -249,7 +249,7 @@ public sealed class GuerrillaShieldGuard : SolitaireMonster
 
     private async Task Wall(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await GainBlock(WallBlock);
     }
 }

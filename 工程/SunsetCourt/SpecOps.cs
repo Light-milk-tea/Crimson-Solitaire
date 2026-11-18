@@ -59,7 +59,7 @@ public sealed class SpecOpsCaster : SolitaireMonster
 
     private async Task Barrier(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await GiveBlock(LivingAllies(), BarrierBlock);
     }
 

@@ -1,3 +1,4 @@
+using MegaCrit.Sts2.Core.Models;
 using CrimsonSolitaire.Audio;
 using CrimsonSolitaire.Monsters;
 using MegaCrit.Sts2.Core.Animation;
@@ -70,7 +71,7 @@ public sealed class SarkazWarrior : SolitaireMonster
 
     private async Task Guard(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await ApplyStrength(2);
         await GainBlock(GuardBlock);
     }
@@ -90,6 +91,23 @@ public sealed class SarkazWarrior : SolitaireMonster
         animator.AddAnyState("Dead", new AnimState("Die_2", false), () => _empowered);
         animator.AddAnyState("Dead", new AnimState("Die", false));
         return animator;
+    }
+
+    public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, CardModel? source, bool wasRemovalPrevented, float deathAnimLength)
+    {
+        await base.AfterDeath(choiceContext, creature, source, wasRemovalPrevented, deathAnimLength);
+        if (creature != Creature || wasRemovalPrevented || CombatState == null)
+        {
+            return;
+        }
+
+        foreach (Creature ally in CombatState.GetTeammatesOf(Creature))
+        {
+            if (ally.IsAlive && ally.Monster is SarkazCaster caster)
+            {
+                caster.NoteWarriorDown();
+            }
+        }
     }
 }
 
@@ -113,22 +131,68 @@ public sealed class SarkazCaster : SolitaireMonster
 
     private bool _empowered;
 
+    private MoveState? _channel;
+
+    private MoveState? _sacrifice;
+
+    private MoveState? _empower;
+
+    public override async Task AfterAddedToRoom()
+    {
+        await base.AfterAddedToRoom();
+        await ApplyPower<CasterArmorPower>(Creature, 1);
+    }
+
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
         MoveState channel = new("CHANNEL_MOVE", Channel, new DefendIntent());
-        MoveState sacrifice = new("SACRIFICE_MOVE", Sacrifice, new SingleAttackIntent(SacrificeDamage), new BuffIntent());
+        MoveState sacrifice = new("SACRIFICE_MOVE", Sacrifice, new SingleAttackIntent(SacrificeDamage))
+        {
+            MustPerformOnceBeforeTransitioning = true
+        };
+        MoveState empower = new("SACRIFICE_EMPOWER_MOVE", Sacrifice, new SingleAttackIntent(SacrificeDamage), new BuffIntent())
+        {
+            MustPerformOnceBeforeTransitioning = true
+        };
         channel.FollowUpState = sacrifice;
         sacrifice.FollowUpState = channel;
-        return Chain(channel, channel, sacrifice);
+        empower.FollowUpState = channel;
+        _channel = channel;
+        _sacrifice = sacrifice;
+        _empower = empower;
+        return Chain(channel, sacrifice, empower);
+    }
+
+    private bool HasWarrior => OtherAllies().Any(ally => ally.Monster is SarkazWarrior);
+
+    private void PointSacrifice()
+    {
+        if (_channel == null || _sacrifice == null || _empower == null)
+        {
+            return;
+        }
+
+        _channel.FollowUpState = HasWarrior ? _empower : _sacrifice;
+    }
+
+    internal void NoteWarriorDown()
+    {
+        if (IsPerformingMove || _sacrifice == null || NextMove.Id != "SACRIFICE_EMPOWER_MOVE")
+        {
+            return;
+        }
+
+        SetMoveImmediate(_sacrifice, true);
     }
 
     private async Task Channel(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         _empowered = true;
         SolitaireFx.PlayOn(Creature, "sotiwz_attack_02_start");
         await CreatureCmd.TriggerAnim(Creature, "Empower", 0.4f);
         await GainBlock(ChannelBlock);
+        PointSacrifice();
     }
 
     private async Task Sacrifice(IReadOnlyList<Creature> targets)
@@ -162,6 +226,7 @@ public sealed class SarkazCaster : SolitaireMonster
         if (warriors.Count > 0)
         {
             await ApplyPower<SarkazEmpowerPower>(warriors, EmpowerDamage);
+            await RefreshAllyIntents();
         }
     }
 
