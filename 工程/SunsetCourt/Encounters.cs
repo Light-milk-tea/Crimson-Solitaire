@@ -163,7 +163,7 @@ public sealed class BigBobBoss : SunsetEncounter
     protected override bool UseActCombatBackground => false;
 
     public override EncounterAssetProfile AssetProfile => CrimsonSolitaire.Acts.StageArt.BossRoom(
-        "big_bob_boss",
+        "act1_boss",
         "res://CrimsonSolitaire/dark_age/images/run_history/big_bob_boss.png",
         "res://CrimsonSolitaire/dark_age/images/run_history/big_bob_boss_outline.png");
 
@@ -181,7 +181,7 @@ public sealed class WBoss : SunsetEncounter
     protected override bool UseActCombatBackground => false;
 
     public override EncounterAssetProfile AssetProfile => CrimsonSolitaire.Acts.StageArt.BossRoom(
-        "w_boss",
+        "act1_boss",
         "res://CrimsonSolitaire/dark_age/images/run_history/w_boss.png",
         "res://CrimsonSolitaire/dark_age/images/run_history/w_boss_outline.png");
 
@@ -203,24 +203,6 @@ public sealed class FallenKnightsNormal : SunsetEncounter
     protected override IReadOnlyList<MonsterModel> Lineup => [M<NamelessKnight>(), M<TrainingPincerbeast>(), M<BloodboilApprentice>()];
 }
 
-public sealed class FallenKnightsBoss : SunsetEncounter
-{
-    public override RoomType RoomType => RoomType.Boss;
-
-    protected override bool UseActCombatBackground => false;
-
-    public override EncounterAssetProfile AssetProfile => CrimsonSolitaire.Acts.StageArt.BossRoom(
-        "chernobog",
-        "reunion_mudrock_boss",
-        CrimsonSolitaire.Acts.StageArt.MapNode("fallen_knights_boss_icon") + ".png",
-        CrimsonSolitaire.Acts.StageArt.MapNode("fallen_knights_boss_icon") + "_outline.png");
-
-    public override string BossNodePath => CrimsonSolitaire.Acts.StageArt.MapNode("fallen_knights_boss_icon");
-
-    public override MegaSkeletonDataResource? BossNodeSpineResource => null;
-
-    protected override IReadOnlyList<MonsterModel> Lineup => [M<BloodboilElite>(), M<HowlingApprentice>()];
-}
 
 public sealed class GhostsNormal : SunsetEncounter
 {
@@ -269,4 +251,143 @@ public sealed class RingElite : SunsetEncounter
     public override IEnumerable<EncounterTag> Tags => [EncounterTag.Thieves];
 
     protected override IReadOnlyList<MonsterModel> Lineup => [M<VeteranBruiser>(), M<Sicilian>()];
+}
+
+public sealed class WinterKennelWeak : SunsetEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override bool IsWeak => true;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Slugs];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<WinterHound>(), M<WinterHound>(), M<WinterHound>()];
+}
+
+public sealed class FistDrillWeak : SunsetEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override bool IsWeak => true;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Workers];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<Fistblade>(), M<Fistblade>()];
+}
+
+public sealed class SaluteNormal : SunsetEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Crawler];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<MortarGunner>(), M<Ghost>(), M<NamelessKnight>()];
+}
+
+public sealed class GhostLeadNormal : SunsetEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Mushroom];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<GhostLeader>(), M<Ghost>()];
+}
+
+public sealed class BladeCourtNormal : SunsetEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Exoskeletons];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<Fistblade>(), M<Fistblade>(), M<Sicilian>()];
+}
+
+public sealed class PrisonYardNormal : SunsetEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Scrolls];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<ShackledPrisoner>(), M<ArcherPrisoner>()];
+}
+
+public sealed class LeaderLineNormal : SunsetEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Nibbit];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<GhostLeader>(), M<Fistblade>(), M<Ghost>()];
+}
+
+public sealed class HoundMortarNormal : SunsetEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.None];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<WinterHound>(), M<WinterHound>(), M<MortarGunner>()];
+}
+
+public sealed class BladeGhostNormal : SunsetEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Jaxfruit];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<Fistblade>(), M<Ghost>()];
+}
+
+public sealed class InfiltrationElite : SunsetEncounter
+{
+    public override RoomType RoomType => RoomType.Elite;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Burrower];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<GhostLeader>(), M<Ghost>(), M<Ghost>()];
+}
+
+public sealed class BatteryElite : SunsetEncounter
+{
+    public override RoomType RoomType => RoomType.Elite;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Chomper];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<MortarGunner>(), M<MortarGunner>(), M<Fistblade>()];
+}
+
+public sealed class ColossusBoss : SunsetEncounter
+{
+    public override RoomType RoomType => RoomType.Boss;
+
+    protected override bool UseActCombatBackground => false;
+
+    public override EncounterAssetProfile AssetProfile => CrimsonSolitaire.Acts.StageArt.BossRoom(
+        "act1_boss",
+        CrimsonSolitaire.Acts.StageArt.MapNode("colossus_boss_icon") + ".png",
+        CrimsonSolitaire.Acts.StageArt.MapNode("colossus_boss_icon") + "_outline.png");
+
+    public override string BossNodePath => CrimsonSolitaire.Acts.StageArt.MapNode("colossus_boss_icon");
+
+    public override MegaSkeletonDataResource? BossNodeSpineResource => null;
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<LostColossus>()];
+}
+
+public sealed class JetBoss : SunsetEncounter
+{
+    public override RoomType RoomType => RoomType.Boss;
+
+    protected override bool UseActCombatBackground => false;
+
+    public override EncounterAssetProfile AssetProfile => CrimsonSolitaire.Acts.StageArt.BossRoom(
+        "act1_boss",
+        CrimsonSolitaire.Acts.StageArt.MapNode("jet_boss_icon") + ".png",
+        CrimsonSolitaire.Acts.StageArt.MapNode("jet_boss_icon") + "_outline.png");
+
+    public override string BossNodePath => CrimsonSolitaire.Acts.StageArt.MapNode("jet_boss_icon");
+
+    public override MegaSkeletonDataResource? BossNodeSpineResource => null;
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<JetMan>()];
 }
