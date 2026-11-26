@@ -26,7 +26,7 @@ public abstract class HomelandEncounter : ModEncounterTemplate
         {
             if (monsters[i] is SolitaireMonster solitaire)
             {
-                solitaire.OpeningOffset = monsters[i] is LittleSurprise && i == 2 ? 1 : i;
+                solitaire.OpeningOffset = monsters[i] is LittleSurprise ? 0 : i;
             }
         }
 
@@ -135,8 +135,7 @@ public sealed class SnowPairBoss : HomelandEncounter
     protected override bool UseActCombatBackground => false;
 
     public override EncounterAssetProfile AssetProfile => CrimsonSolitaire.Acts.StageArt.BossRoom(
-        "chernobog",
-        "reunion_frost_nova_boss",
+        "act2_boss",
         CrimsonSolitaire.Acts.StageArt.MapNode("snow_pair_boss_icon") + ".png",
         CrimsonSolitaire.Acts.StageArt.MapNode("snow_pair_boss_icon") + "_outline.png");
 
@@ -154,8 +153,7 @@ public sealed class WanderingPuppetBoss : HomelandEncounter
     protected override bool UseActCombatBackground => false;
 
     public override EncounterAssetProfile AssetProfile => CrimsonSolitaire.Acts.StageArt.BossRoom(
-        "roaring_flare",
-        "mephisto_boss",
+        "act2_boss",
         CrimsonSolitaire.Acts.StageArt.MapNode("wandering_puppet_boss_icon") + ".png",
         CrimsonSolitaire.Acts.StageArt.MapNode("wandering_puppet_boss_icon") + "_outline.png");
 
@@ -173,8 +171,7 @@ public sealed class AbandonedBoss : HomelandEncounter
     protected override bool UseActCombatBackground => false;
 
     public override EncounterAssetProfile AssetProfile => CrimsonSolitaire.Acts.StageArt.BossRoom(
-        "chernobog",
-        "reunion_patriot_boss",
+        "act2_boss",
         CrimsonSolitaire.Acts.StageArt.MapNode("the_abandoned_boss_icon") + ".png",
         CrimsonSolitaire.Acts.StageArt.MapNode("the_abandoned_boss_icon") + "_outline.png");
 
@@ -211,7 +208,7 @@ public sealed class SurpriseWeak : HomelandEncounter
 
     public override IEnumerable<EncounterTag> Tags => [EncounterTag.Mushroom];
 
-    protected override IReadOnlyList<MonsterModel> Lineup => [M<LittleSurprise>(), M<LittleSurprise>()];
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<LittleSurprise>(), M<LittleSurprise>(), M<LittleSurprise>()];
 }
 
 public sealed class WatchNormal : HomelandEncounter
@@ -230,4 +227,118 @@ public sealed class CrowdElite : HomelandEncounter
     public override IEnumerable<EncounterTag> Tags => [EncounterTag.Workers];
 
     protected override IReadOnlyList<MonsterModel> Lineup => [M<LaughingAudience>(), M<LaughingAudience>()];
+}
+
+public sealed class WinterHoundsWeak : HomelandEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override bool IsWeak => true;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Shrinker];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<WinterHound>(), M<WinterHound>()];
+}
+
+public sealed class ShacklesWeak : HomelandEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override bool IsWeak => true;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Workers];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<ShackledPrisoner>(), M<ShackledPrisoner>()];
+}
+
+public sealed class PremiereNormal : HomelandEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Jaxfruit];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<Fistblade>(), M<LaughingAudience>(), M<CrimsonSinger>()];
+}
+
+public sealed class ConversionNormal : HomelandEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Scrolls];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<ShackledPrisoner>(), M<ArcherPrisoner>(), M<CrimsonSinger>()];
+}
+
+public sealed class MasonNormal : HomelandEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Exoskeletons];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<PhalanxSoldier>(), M<PhalanxSoldier>(), M<WinterHound>()];
+}
+
+public sealed class KennelNormal : HomelandEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Slugs];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<WinterHound>(), M<WinterHound>(), M<WinterHound>()];
+}
+
+public sealed class AudienceBrawlNormal : HomelandEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Thieves];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<LaughingAudience>(), M<LaughingAudience>(), M<Fistblade>()];
+}
+
+public sealed class GhostChorusNormal : HomelandEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Nibbit];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<Ghost>(), M<CrimsonSinger>(), M<WinterHound>()];
+}
+
+public sealed class PrisonRiotNormal : HomelandEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.None];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<ShackledPrisoner>(), M<ArcherPrisoner>(), M<Fistblade>()];
+}
+
+public sealed class GravestoneElite : HomelandEncounter
+{
+    public override RoomType RoomType => RoomType.Elite;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Burrower];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<Gravestone>()];
+}
+
+public sealed class RatKingElite : HomelandEncounter
+{
+    public override RoomType RoomType => RoomType.Elite;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Chomper];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<RatKing>()];
+
+    public override IEnumerable<MonsterModel> AllPossibleMonsters => [M<RatKing>(), M<Bombtail>()];
+}
+
+public sealed class PhalanxElite : HomelandEncounter
+{
+    public override RoomType RoomType => RoomType.Elite;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Crawler];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<PhalanxSoldier>(), M<PhalanxSoldier>(), M<PhalanxSoldier>()];
 }

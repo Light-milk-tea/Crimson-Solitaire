@@ -83,7 +83,7 @@ public sealed class UrsusCrossbowman : SolitaireMonster
 
     private async Task Wind(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await ApplyStrength(Deadly(4, 3));
         await GainBlock(6);
     }
@@ -152,7 +152,7 @@ public sealed class UrsusArmoredCaster : SolitaireMonster
 
     private async Task ArmorUp(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await ApplyStrength(1);
         await GainBlock(ArmorBlock);
     }
@@ -187,7 +187,7 @@ public sealed class UrsusCommando : SolitaireMonster
 
     private async Task HoldLine(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await ApplyStrength(Deadly(4, 3));
         await GainBlock(10);
         await GiveBlock(OtherAllies(), 6);

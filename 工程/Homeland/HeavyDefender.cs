@@ -42,7 +42,7 @@ public sealed class HeavyDefender : SolitaireMonster
 
     private async Task Hold(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await GainBlock(10);
     }
 }

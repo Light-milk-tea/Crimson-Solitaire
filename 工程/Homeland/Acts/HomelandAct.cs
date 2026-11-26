@@ -11,7 +11,7 @@ public sealed class HomelandAct : CrimsonSolitaire.Acts.SolitaireActTemplate<Hiv
 {
     public override int Index => 1;
 
-    public override ActAssetProfile AssetProfile => CrimsonSolitaire.Acts.StageArt.Chernobog;
+    public override ActAssetProfile AssetProfile => CrimsonSolitaire.Acts.StageArt.Homeland;
 
     public override Color MapTraveledColor => CrimsonSolitaire.Acts.StageArt.ChernobogTraveled;
 
@@ -26,7 +26,8 @@ public sealed class HomelandAct : CrimsonSolitaire.Acts.SolitaireActTemplate<Hiv
         ModelDb.Encounter<Encounters.AbandonedBoss>()
     ];
 
-    public override IEnumerable<EventModel> AllEvents => [];
+    public override IEnumerable<EventModel> AllEvents =>
+        CrimsonSolitaire.SunsetCourt.Events.EventRoster.Models(CrimsonSolitaire.SunsetCourt.Events.EventRoster.ActTwo);
 
     public override IEnumerable<AncientEventModel> AllAncients => Vanilla.AllAncients;
 

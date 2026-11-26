@@ -26,6 +26,12 @@ public sealed class Bully : SolitaireMonster
 
     private const int Windup = 3;
 
+    public override async Task AfterAddedToRoom()
+    {
+        await base.AfterAddedToRoom();
+        await ApplyPower<CrushLinePower>(Creature, 1);
+    }
+
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
         MoveState stare = new("STARE_MOVE", Stare, new BuffIntent());
@@ -37,13 +43,20 @@ public sealed class Bully : SolitaireMonster
 
     private async Task Stare(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await ApplyStrength(Windup);
     }
 
     private async Task Charge(IReadOnlyList<Creature> targets)
     {
-        await Strike(ChargeDamage, sfx: "e_imp_blunt_n", effect: "common_hit_01");
+        if (BlockBelow(targets, CrushLinePower.Threshold))
+        {
+            await Pierce(targets, ChargeDamage, sfx: "e_imp_blunt_n");
+        }
+        else
+        {
+            await Strike(ChargeDamage, sfx: "e_imp_blunt_n", effect: "common_hit_01");
+        }
         StrengthPower? strength = Creature.GetPower<StrengthPower>();
         if (strength == null || strength.Amount <= 0)
         {

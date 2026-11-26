@@ -39,7 +39,7 @@ public sealed class ArtsMaster : SolitaireMonster
 
     private async Task Overcharge(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await ApplyStrength(Deadly(3, 2));
     }
 }

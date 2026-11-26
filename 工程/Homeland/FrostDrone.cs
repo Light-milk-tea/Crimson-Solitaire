@@ -63,7 +63,7 @@ public sealed class FrostDrone : SolitaireMonster
 
     private async Task ColdShield(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await GiveBlock(CombatState.GetTeammatesOf(Creature).Where(creature => creature.IsAlive), ColdShieldBlock);
     }
 }

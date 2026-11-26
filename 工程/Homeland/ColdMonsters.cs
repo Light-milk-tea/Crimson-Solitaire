@@ -52,7 +52,7 @@ public sealed class Lurker : SolitaireMonster
 
     private async Task Hide(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await GainBlock(7);
         await ApplyStrength(1);
         await ApplyPower<StealthPower>(Creature, 1);
@@ -103,7 +103,7 @@ public sealed class IceSlug : SolitaireMonster
 
     private async Task Curl(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await GainBlock(4);
     }
 }
@@ -145,7 +145,7 @@ public sealed class Icecleaver : SolitaireMonster
 
     private async Task Focus(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await ApplyStrength(Deadly(3, 2));
     }
 }
@@ -223,7 +223,7 @@ public sealed class YetiOperative : SolitaireMonster
 
     private async Task Guard(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await ApplyStrength(1);
         await GainBlock(7);
     }
@@ -266,7 +266,7 @@ public sealed class YetiSniper : SolitaireMonster
 
     private async Task Reload(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await ApplyStrength(1);
         await GainBlock(6);
     }
@@ -309,7 +309,7 @@ public sealed class Frostfang : SolitaireMonster
 
     private async Task Lurk(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await ApplyStrength(1);
         await GainBlock(6);
     }
