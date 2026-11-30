@@ -1,6 +1,7 @@
 using CrimsonSolitaire.Audio;
 using CrimsonSolitaire.Monsters;
 using CrimsonSolitaire.SunsetCourt.Powers;
+using CrimsonSolitaire.SunsetCourt.Relics;
 using MegaCrit.Sts2.Core.Animation;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
 using MegaCrit.Sts2.Core.Combat;
@@ -24,7 +25,7 @@ public sealed class Lucien : SolitaireMonster
 
     public override string SceneName => "lucien";
 
-    public override int MinInitialHp => Tough(200, 186);
+    public override int MinInitialHp => Tough(228, 210);
 
     public override int MaxInitialHp => MinInitialHp;
 
@@ -36,8 +37,8 @@ public sealed class Lucien : SolitaireMonster
     {
         MoveState cut = new("CUT_MOVE", _ => Hit(CutDamage, 1), new SingleAttackIntent(CutDamage), new DebuffIntent(false));
         MoveState skill = new("SKILL_MOVE", _ => Hit(SkillDamage, 2), new MultiAttackIntent(SkillDamage, 2), new DebuffIntent(false));
-        MoveState summon = new("SLIP_SUMMON_MOVE", SlipSummon, new SummonIntent(), new BuffIntent(), new DefendIntent());
-        MoveState slip = new("SLIP_MOVE", Slip, new BuffIntent(), new DefendIntent());
+        MoveState summon = new("SLIP_SUMMON_MOVE", SlipSummon, new SummonIntent(), new BuffIntent());
+        MoveState slip = new("SLIP_MOVE", Slip, new BuffIntent());
         cut.FollowUpState = skill;
         skill.FollowUpState = summon;
         summon.FollowUpState = cut;
@@ -60,17 +61,21 @@ public sealed class Lucien : SolitaireMonster
 
     private async Task PerformSlip(bool summon)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         if (summon)
         {
             await CreatureCmd.TriggerAnim(Creature, "Summon", 0.45f);
         }
 
-        await GainBlock(14);
         await ApplyPower<PhantomVeilPower>(Creature, 1);
         if (summon)
         {
             await CallShade();
+        }
+
+        foreach (Creature shade in OtherAllies().Where(creature => creature.Monster is OminousShade))
+        {
+            await PowerCmd.Apply<PhantomVeilPower>(new ThrowingPlayerChoiceContext(), shade, 1, Creature, null, false);
         }
     }
 
@@ -85,7 +90,7 @@ public sealed class Lucien : SolitaireMonster
         MonsterModel monster = ModelDb.Monster<OminousShade>().ToMutable();
         if (monster is OminousShade shade)
         {
-            shade.OpeningOffset = 1;
+            shade.OpeningOffset = 0;
         }
 
         Creature summoned = CombatState.CreateCreature(monster, CombatSide.Enemy, null);
@@ -127,22 +132,15 @@ public sealed class OminousShade : SolitaireMonster
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
         MoveState cut = new("CUT_MOVE", _ => Hit(CutDamage), new SingleAttackIntent(CutDamage), new DebuffIntent(false));
-        MoveState veil = new("VEIL_MOVE", Veil, new BuffIntent());
         MoveState shroud = new("SHROUD_MOVE", Shroud, new DefendIntent());
-        cut.FollowUpState = veil;
-        veil.FollowUpState = shroud;
+        cut.FollowUpState = shroud;
         shroud.FollowUpState = cut;
-        return Chain(cut, veil, shroud);
-    }
-
-    private async Task Veil(IReadOnlyList<Creature> targets)
-    {
-        await ApplyPower<PhantomVeilPower>(Creature, 1);
+        return Chain(cut, shroud);
     }
 
     private async Task Shroud(IReadOnlyList<Creature> targets)
     {
-        SolitaireSfx.Play("e_skill_buff");
+        PlayCast();
         await GainBlock(10);
     }
 
@@ -158,76 +156,96 @@ public sealed class OminousShade : SolitaireMonster
 
 public sealed class SadLock : SolitaireMonster
 {
-    private int _turns;
+    private int _curtain = 3;
 
     public override string SceneName => "sad_lock";
 
-    public override int MinInitialHp => Tough(180, 168);
+    public override int MinInitialHp => Tough(230, 210);
 
     public override int MaxInitialHp => MinInitialHp;
 
-    private int SlamDamage => Deadly(10, 9);
+    private int SlamDamage => Deadly(11, 10);
+
+    private int TollDamage => Deadly(24, 20);
 
     public override async Task AfterAddedToRoom()
     {
         await base.AfterAddedToRoom();
-        await ApplyPower<DollRetortPower>(Creature, 0);
+        await ApplyPower<DollRetortPower>(Creature, 8);
+        _curtain = 3;
+        await SyncCurtain();
     }
 
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
         MoveState slam = new("SLAM_MOVE", Slam, new MultiAttackIntent(SlamDamage, 2));
-        MoveState mend = new("MEND_MOVE", Mend, new BuffIntent());
-        MoveState barrier = new("BARRIER_MOVE", Barrier, new DefendIntent());
-        slam.FollowUpState = mend;
-        mend.FollowUpState = barrier;
-        barrier.FollowUpState = slam;
-        return Chain(slam, slam, mend, barrier);
+        MoveState slamAgain = new("SLAM_AGAIN_MOVE", Slam, new MultiAttackIntent(SlamDamage, 2));
+        MoveState mend = new("MEND_MOVE", Mend, new HealIntent());
+        MoveState toll = new("TOLL_MOVE", Toll, new SingleAttackIntent(TollDamage));
+        slam.FollowUpState = slamAgain;
+        slamAgain.FollowUpState = mend;
+        mend.FollowUpState = toll;
+        toll.FollowUpState = slam;
+        return Chain(slam, slamAgain, mend, toll);
     }
 
     private async Task Slam(IReadOnlyList<Creature> targets)
     {
-        _turns++;
+        await TickCurtain();
         await Strike(SlamDamage, 2, sfx: "e_imp_blunt_n", effect: "common_hit_01");
     }
 
     private async Task Mend(IReadOnlyList<Creature> targets)
     {
-        bool warn = _turns >= 6;
-        _turns++;
-        SolitaireSfx.Play("e_skill_buff");
-        await CreatureCmd.Heal(Creature, 8, true);
-        if (!warn)
+        await TickCurtain();
+        PlayCast();
+        bool silenced = CombatState.Players.Any(player => player.Relics.Any(relic => relic is BlankWill));
+        if (!silenced)
         {
-            return;
-        }
-
-        foreach (Creature foe in CombatState.GetOpponentsOf(Creature).Where(creature => creature.IsAlive))
-        {
-            await ApplyPower<FinalCurtainPower>(foe, 1);
+            await CreatureCmd.Heal(Creature, 10, true);
         }
     }
 
-    private async Task Barrier(IReadOnlyList<Creature> targets)
+    private async Task Toll(IReadOnlyList<Creature> targets)
     {
-        _turns++;
-        SolitaireSfx.Play("e_skill_buff");
-        await GainBlock(12);
-        if (_turns < 6)
+        await Strike(TollDamage, sfx: "e_imp_blunt_n", effect: "common_hit_01");
+        _curtain = 3;
+        await SyncCurtain();
+    }
+
+    private async Task TickCurtain()
+    {
+        if (_curtain > 0)
         {
+            _curtain--;
+        }
+
+        await SyncCurtain();
+    }
+
+    private async Task SyncCurtain()
+    {
+        CurtainCallPower? shown = Creature.GetPower<CurtainCallPower>();
+        if (_curtain <= 0)
+        {
+            if (shown != null)
+            {
+                await PowerCmd.Remove(shown);
+            }
+
             return;
         }
 
-        foreach (Creature foe in CombatState.GetOpponentsOf(Creature).Where(creature => creature.IsAlive))
+        if (shown == null)
         {
-            FinalCurtainPower? curtain = foe.GetPower<FinalCurtainPower>();
-            if (curtain != null)
-            {
-                await PowerCmd.Remove(curtain);
-            }
+            await ApplyPower<CurtainCallPower>(Creature, _curtain);
+            return;
+        }
 
-            int toll = Math.Max(1, foe.MaxHp / 5);
-            await CreatureCmd.Damage(new ThrowingPlayerChoiceContext(), foe, toll, ValueProp.Move, null, null);
+        int delta = _curtain - shown.Amount;
+        if (delta != 0)
+        {
+            await PowerCmd.ModifyAmount(new ThrowingPlayerChoiceContext(), shown, delta, Creature, null, false);
         }
     }
 }

@@ -28,7 +28,7 @@ public abstract class BloodMoonEncounter : ModEncounterTemplate
         {
             if (monsters[i] is SolitaireMonster solitaire)
             {
-                solitaire.OpeningOffset = monsters[i] is LittleSurprise && i == 2 ? 1 : i;
+                solitaire.OpeningOffset = monsters[i] is LittleSurprise ? 0 : i;
             }
         }
 
@@ -43,8 +43,7 @@ public sealed class LucienBoss : BloodMoonEncounter
     protected override bool UseActCombatBackground => false;
 
     public override EncounterAssetProfile AssetProfile => CrimsonSolitaire.Acts.StageArt.BossRoom(
-        "roaring_flare",
-        "talulah_boss",
+        "act3_boss",
         CrimsonSolitaire.Acts.StageArt.MapNode("lucien_boss_icon") + ".png",
         CrimsonSolitaire.Acts.StageArt.MapNode("lucien_boss_icon") + "_outline.png");
 
@@ -64,8 +63,7 @@ public sealed class SadLockBoss : BloodMoonEncounter
     protected override bool UseActCombatBackground => false;
 
     public override EncounterAssetProfile AssetProfile => CrimsonSolitaire.Acts.StageArt.BossRoom(
-        "roaring_flare",
-        "emperors_blade_boss",
+        "act3_boss",
         CrimsonSolitaire.Acts.StageArt.MapNode("sad_lock_boss_icon") + ".png",
         CrimsonSolitaire.Acts.StageArt.MapNode("sad_lock_boss_icon") + "_outline.png");
 
