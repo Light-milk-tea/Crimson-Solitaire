@@ -134,15 +134,15 @@ SFX = [
 
 UNPACK_AUDIO = r"c:\Users\23625\Desktop\玩家动力\杀戮尖塔2mod\明日方舟解包\audio"
 
-MUSIC = [
+MUSIC = [  # 由 make_music.py 生成，都是“前奏 + 循环段”
     "m_sys_rglk1phantomcastle_loop",
-    "m_bat_rglk1normal1_loop",
-    "m_bat_rglk1phantomcastle_loop",
-    "m_sys_rglk1shop_loop",
-    "m_sys_rglk1distortmap_loop",
-    "m_bat_rglk1normal2_loop",
-    "m_bat_rglk1csghost_loop",
     "m_sys_rglk1secretstage_loop",
+    "m_sys_rglk1shop_loop",
+    "m_sys_rglk0suspective_loop",
+    "m_bat_rglk1normal1_loop",
+    "m_bat_rglk1normal2_loop",
+    "m_bat_rglk1phantomcastle_loop",
+    "m_bat_rglk1csghost_loop",
     "m_bat_cswrtr_loop",
 ]
 
