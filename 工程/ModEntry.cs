@@ -27,12 +27,14 @@ public static class ModEntry
         SunsetCourt.SunsetCourtContent.Register(registry);
         Homeland.HomelandContent.Register(registry);
         BloodMoon.BloodMoonContent.Register(registry);
+        ThirstHall.ThirstHallContent.Register(registry);
 
         Harmony harmony = new("CrimsonSolitaire");
         Integration.ActLikeIt2Bridge.Install(harmony);
         Audio.SolitaireSfx.Install(harmony);
         Audio.SolitaireMusic.Install(harmony);
         Acts.ActRoomPatches.Install(harmony);
+        Acts.HiddenAct.Install(harmony);
         SunsetCourt.SunsetCourtContent.Install(harmony);
         Homeland.HomelandContent.Install(harmony);
         BloodMoon.BloodMoonContent.Install(harmony);
