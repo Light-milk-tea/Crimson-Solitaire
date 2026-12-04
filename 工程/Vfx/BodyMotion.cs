@@ -34,17 +34,45 @@ internal static class BodyMotion
         });
     }
 
-    /// <summary>蓄力、格挡、增益：先沉一下，再抬起来，同时亮一下。</summary>
+    /// <summary>蓄力、格挡、增益：亮一下。不挪位置，否则看着像平白跳了一下。</summary>
     public static void Cast(Creature creature)
     {
         Play(creature, (visuals, tint, tween) =>
         {
-            tween.TweenProperty(visuals, "position", new Vector2(0f, 6f), 0.10).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
-            tween.TweenProperty(visuals, "position", new Vector2(0f, -16f), 0.16).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
-            tween.Parallel().TweenProperty(visuals, "modulate", Lit(tint, CastGlow), 0.16);
-            tween.TweenProperty(visuals, "position", Vector2.Zero, 0.22).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
-            tween.Parallel().TweenProperty(visuals, "modulate", tint, 0.28);
+            tween.TweenProperty(visuals, "modulate", Lit(tint, CastGlow), 0.18).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
+            tween.TweenProperty(visuals, "modulate", tint, 0.34).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.In);
         });
+    }
+
+    /// <summary>
+    /// 骨骼自带的升空动作把人抬得太高，会顶到意图图标。这里把身体压低 lowered，意图抬高 raised。
+    /// 落地时两个都传 0 就回到原位。
+    /// </summary>
+    public static void Hover(Creature creature, float lowered, float raised, float seconds)
+    {
+        if (TestMode.IsOn)
+        {
+            return;
+        }
+
+        try
+        {
+            NCreature? node = creature.GetCreatureNode();
+            if (node == null || !GodotObject.IsInstanceValid(node) || !node.IsInsideTree())
+            {
+                return;
+            }
+
+            NCreatureVisuals visuals = node.Visuals;
+            float rest = visuals.IntentPosition.Position.Y * visuals.Scale.X - node.IntentContainer.Size.Y * 0.5f * visuals.Scale.X;
+            Tween tween = node.CreateTween().SetParallel();
+            tween.TweenProperty(visuals.Body, "position:y", lowered, seconds).SetTrans(Tween.TransitionType.Sine);
+            tween.TweenProperty(node.IntentContainer, "position:y", rest - raised, seconds).SetTrans(Tween.TransitionType.Sine);
+        }
+        catch (Exception exception)
+        {
+            Log.Warn($"[CrimsonSolitaire] 悬空位置调整失败：{exception.Message}");
+        }
     }
 
     private static Color Lit(Color tint, Color light) => new(tint.R * light.R, tint.G * light.G, tint.B * light.B, tint.A);

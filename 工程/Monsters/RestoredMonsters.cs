@@ -1,5 +1,6 @@
-// 从 2026-11-04 成品 DLL 反编译还原，不是原始文件。
+using MegaCrit.Sts2.Core.Localization;
 using CrimsonSolitaire.Audio;
+using CrimsonSolitaire.SunsetCourt.Powers;
 using CrimsonSolitaire.Vfx;
 using Godot;
 using MegaCrit.Sts2.Core.Animation;
@@ -30,13 +31,39 @@ public abstract class SolitaireMonster : ModMonsterTemplate
 {
 	public int OpeningOffset { get; set; }
 
+	// 同场的同伴倒下时涨多少力量，由遭遇指定。
+	public int Sworn { get; set; }
+
+	public override async Task AfterAddedToRoom()
+	{
+		await base.AfterAddedToRoom();
+		if (Sworn > 0)
+		{
+			await ApplyPower<SwornPower>(base.Creature, Sworn);
+		}
+	}
+
 	public abstract string SceneName { get; }
 
 	protected virtual string SceneDirectory => "res://CrimsonSolitaire/dark_age/scenes/creature_visuals/";
 
 	protected virtual string DeathClip => "b_enemy_dead_n";
 
-	protected virtual float AttackHitDelay => 0.35f;
+	protected virtual float AttackHitDelay => HitTimes.Find(SceneName, "Attack")?.Delay ?? 0.35f;
+
+	private float HitDelayOf(string animation) => HitTimes.Find(SceneName, animation)?.Delay ?? AttackHitDelay;
+
+	// 播一个动作，等到它打中人的那一刻。
+	protected async Task Swing(string animation, float? hitDelay = null)
+	{
+		await CreatureCmd.TriggerAnim(base.Creature, animation, 0f);
+		if (hitDelay == null && HitTimes.Find(SceneName, animation) is { } timing)
+		{
+			HitTimes.Retime(base.Creature, timing);
+		}
+		float delay = hitDelay ?? HitDelayOf(animation);
+		await Cmd.CustomScaledWait(Mathf.Min(delay * 0.5f, 0.25f), delay);
+	}
 
 	public override MonsterAssetProfile AssetProfile => new MonsterAssetProfile(SceneDirectory + SceneName + ".tscn");
 
@@ -56,6 +83,11 @@ public abstract class SolitaireMonster : ModMonsterTemplate
 		}
 	}
 
+	private bool _wounded;
+
+	// 首领下半场的分界。跌破一次半血就算数，之后回血也不退回上半场。
+	protected bool Wounded => _wounded |= base.IsMutable && base.Creature.CurrentHp * 2 <= base.Creature.MaxHp;
+
 	protected static int Tough(int ascension, int normal)
 	{
 		return AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, ascension, normal);
@@ -64,6 +96,12 @@ public abstract class SolitaireMonster : ModMonsterTemplate
 	protected static int Deadly(int ascension, int normal)
 	{
 		return AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, ascension, normal);
+	}
+
+	// 恐惧模式下首领的额外数值。
+	protected static int Dread(int extra)
+	{
+		return AscensionHelper.IsDread() ? extra : 0;
 	}
 
 	protected int ByAct(int act1, int act2, int act3)
@@ -76,17 +114,16 @@ public abstract class SolitaireMonster : ModMonsterTemplate
 		};
 	}
 
-	protected Task Strike(int damage, int hits = 1, string animation = "Attack", float? hitDelay = null, string? sfx = null, string effect = "common_enemy_hit_01", string? startEffect = null, string? flightEffect = null)
+	protected async Task Strike(int damage, int hits = 1, string animation = "Attack", float? hitDelay = null, string? sfx = null, string effect = "common_enemy_hit_01", string? startEffect = null, string? flightEffect = null)
 	{
 		if (startEffect != null)
 		{
 			SolitaireFx.PlayOn(base.Creature, startEffect);
 		}
-		float travelTime = hitDelay ?? AttackHitDelay;
+		float travelTime = hitDelay ?? HitDelayOf(animation);
 		if (flightEffect != null)
 		{
-			Creature victim = base.CombatState?.GetOpponentsOf(base.Creature).FirstOrDefault((Creature creature) => creature.IsAlive);
-			if (victim != null)
+			foreach (Creature victim in base.CombatState?.PlayerCreatures.Where((Creature creature) => creature.IsAlive).ToList() ?? [])
 			{
 				SolitaireFx.Fly(base.Creature, victim, flightEffect, travelTime);
 			}
@@ -97,8 +134,8 @@ public abstract class SolitaireMonster : ModMonsterTemplate
 			attack = attack.WithHitCount(hits).OnlyPlayAnimOnce();
 		}
 		string? clip = sfx;
-		string effectName = HitEffect(effect, sfx);
-		attack = attack.FromMonster(this).WithAttackerAnim(animation, hitDelay ?? AttackHitDelay).WithHitFx()
+		string effectName = HitEffects.Pick(SceneName, effect, sfx);
+		attack = attack.FromMonster(this).WithAttackerAnim(animation, travelTime).WithHitFx()
 			.WithHitVfxNode(delegate(Creature target)
 			{
 				SolitaireFx.PlayOn(target, effectName);
@@ -112,26 +149,12 @@ public abstract class SolitaireMonster : ModMonsterTemplate
 				return Task.CompletedTask;
 			});
 		}
-		return attack.Execute(null);
-	}
-
-	// 没有专门指定命中特效的招式，按音效里的武器类型挑一个，不再全用同一团白光。
-	private static string HitEffect(string effect, string? sfx)
-	{
-		if (effect is not ("common_enemy_hit_01" or "common_hit_01"))
+		if (hitDelay == null && HitTimes.Find(SceneName, animation) is { Retimed: true })
 		{
-			return effect;
+			await Swing(animation);
+			attack = attack.WithNoAttackerAnim();
 		}
-		return sfx switch
-		{
-			"e_imp_sword_n" or "e_imp_sword_h" => "crowns_attack_01_hit",
-			"e_imp_general_w" or "e_atk_gopro_1" or "e_imp_katar_n" => "sotidm_attack_01_hit",
-			"e_imp_saw_n" or "e_atk_saw_n_1" => "bigbo_attack_01_hit",
-			"e_imp_arrow_n" => "sotisp_attack_01_hit",
-			"e_imp_grenade_n" => "mocock_attack_01_hit",
-			"e_imp_mortar_n" => "mortar_attack_01_hit",
-			_ => effect
-		};
+		await attack.Execute(null);
 	}
 
 	// 增益、格挡、蓄力这类不出手的招式共用的起手。
@@ -168,15 +191,14 @@ public abstract class SolitaireMonster : ModMonsterTemplate
 			{
 				break;
 			}
-			await CreatureCmd.TriggerAnim(base.Creature, animation, AttackHitDelay);
+			await Swing(animation);
 			if (sfx != null)
 			{
 				SolitaireSfx.Play(sfx);
 			}
-			Creature victim = targets.FirstOrDefault((Creature creature) => creature.IsAlive);
-			if (victim != null)
+			foreach (Creature victim in targets.Where((Creature creature) => creature.IsAlive).ToList())
 			{
-				SolitaireFx.PlayOn(victim, HitEffect(effect, sfx));
+				SolitaireFx.PlayOn(victim, HitEffects.Pick(SceneName, effect, sfx));
 			}
 			await CreatureCmd.Damage(new ThrowingPlayerChoiceContext(), targets, damage, ValueProp.Unblockable | ValueProp.Move, base.Creature);
 		}
@@ -246,7 +268,7 @@ public abstract class SolitaireMonster : ModMonsterTemplate
 	{
 		if (base.IsMutable && base.CombatState != null)
 		{
-			return base.CombatState.GetOpponentsOf(base.Creature).Any(test);
+			return base.CombatState.PlayerCreatures.Any(test);
 		}
 		return false;
 	}
@@ -310,6 +332,27 @@ public abstract class SolitaireMonster : ModMonsterTemplate
 		}
 		span[num] = branch;
 		return new MonsterMoveStateMachine(list, opening);
+	}
+
+	// 图鉴里也会真的执行招式，那里没有战场，不能叫人。
+	protected bool CanSummon => base.CombatState != null && base.CombatState.IsLiveCombat();
+
+	// 没起名字的招式是内部变体，不在图鉴里列出来。名字在 tools/move_names.py。
+	protected override bool ShouldShowMoveInBestiary(string moveStateId)
+	{
+		return GetBestiaryMoveName(moveStateId.EndsWith("_MOVE") ? moveStateId[..^5] : moveStateId).Exists();
+	}
+
+	// 图鉴按固定的动作名找倒下动画，本作骨骼的命名不同，这里自己补上。
+	public override List<BestiaryMonsterMove> GenerateBestiaryMoveList(NCreatureVisuals? creatureVisuals)
+	{
+		List<BestiaryMonsterMove> moves = base.GenerateBestiaryMoveList(creatureVisuals);
+		moves.Add(BestiaryMonsterMove.FromAction(new LocString("bestiary", "ACTION_NAME.die"), delegate
+		{
+			SolitaireSfx.Play(DeathClip);
+			return CreatureCmd.TriggerAnim(base.Creature, "Dead", 0f);
+		}).StopOtherSfx());
+		return moves;
 	}
 
 	public override CreatureAnimator GenerateAnimator(MegaSprite controller)

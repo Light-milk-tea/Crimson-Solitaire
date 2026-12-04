@@ -38,6 +38,7 @@ public static class ModEntry
         SunsetCourt.SunsetCourtContent.Install(harmony);
         Homeland.HomelandContent.Install(harmony);
         BloodMoon.BloodMoonContent.Install(harmony);
+        ThirstHall.ThirstHallContent.Install(harmony);
 
         Log.Info("[CrimsonSolitaire] 已加载落阳庭院、故土残躯和血月长廊。", 2);
     }
