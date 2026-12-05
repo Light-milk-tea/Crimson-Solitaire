@@ -1,0 +1,16 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+path="res://CrimsonSolitaire/_imported/rockr_01.png-5d72a3b293497dea204ab4b103357d18.ctex"
+
+[deps]
+
+source_file="res://CrimsonSolitaire/ak/vfx/tex/rockr_01.png"
+dest_files=["res://CrimsonSolitaire/_imported/rockr_01.png-5d72a3b293497dea204ab4b103357d18.ctex"]
+
+[params]
+
+compress/mode=0
+mipmaps/generate=false
+process/fix_alpha_border=true

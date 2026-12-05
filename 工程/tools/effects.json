@@ -1,0 +1,66 @@
+{
+ "common_hit_01": {},
+ "common_enemy_hit_01": {},
+ "common_magic_hit_01_m": {},
+ "crowns_attack_01_hit": {},
+ "sotidm_attack_01_hit": {},
+ "sotidm_skill_01_start": {},
+ "sotisp_attack_01_hit": {},
+ "sotisp_attack_01_trail": {},
+ "mocock_attack_01_hit": {},
+ "mocock_attack_01_trail": {},
+ "mortar_attack_01_hit": {},
+ "mortar_attack_01_start": {},
+ "mortar_attack_01_trail": {},
+ "icebrk_attack_01_hit": {},
+ "icebrk_attack_01_start": {},
+ "ghost_attack_01_hit": {},
+ "rockman_attack_01_hit": {},
+ "rockman_skill_01_hit": {},
+ "rockman_skill_01_trail": {},
+ "mousek_attack_01_hit": {},
+ "traink_attack_01_hit": {},
+ "axetro_attack_01_hit": {},
+ "hammer_attack_01_hit": {},
+ "bsthmr_attack_01_hit": {
+  "scale": 0.7
+ },
+ "demonk_attack_01_hit": {},
+ "dlancer_attack_01_hit": {},
+ "dmgswd_attack_01_hit": {},
+ "dbskar_attack_01_start": {},
+ "csaudc_attack_01_hit": {},
+ "phatom_skill_02_hit": {},
+ "phatom_attack_01_hit": {},
+ "cello_attack_hit_01": {},
+ "ines_attack_hit_01": {},
+ "common_darkdamage_hit": {},
+ "mrogue_attack_01_hit": {},
+ "scave_attack_01_hit": {},
+ "dekght_2_attack_01_hit": {},
+ "savage_attack_01_hit": {},
+ "wildmn_attack_01_hit": {},
+ "vigil_attack_hit": {},
+ "reed2_attack_hit": {},
+ "snhunt_attack_01_hit": {},
+ "common_magic_trail_01": {},
+ "common_magic_trail_01_m": {},
+ "dbskar_attack_01_hit": {
+  "trim": 0.66
+ },
+ "phonor_attack_hit": {
+  "trim": 0.12
+ },
+ "sotiwz_attack_01_start": {
+  "scale": 0.4
+ },
+ "sotiwz_attack_02_start": {
+  "scale": 0.45
+ },
+ "cqbw_attack_01_hit_01": {},
+ "cqbw_attack_01_trail_01": {},
+ "cqbw_skill_01_hit": {},
+ "cqbw_skill_01_trail": {},
+ "cqbw_skill_03_hit": {},
+ "cqbw_skill_03_buff": {}
+}

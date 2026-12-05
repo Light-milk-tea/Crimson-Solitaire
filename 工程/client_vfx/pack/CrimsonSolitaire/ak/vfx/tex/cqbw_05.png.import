@@ -1,0 +1,16 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+path="res://CrimsonSolitaire/_imported/cqbw_05.png-9030f808d33f9a8fe2f59516c0b4133c.ctex"
+
+[deps]
+
+source_file="res://CrimsonSolitaire/ak/vfx/tex/cqbw_05.png"
+dest_files=["res://CrimsonSolitaire/_imported/cqbw_05.png-9030f808d33f9a8fe2f59516c0b4133c.ctex"]
+
+[params]
+
+compress/mode=0
+mipmaps/generate=false
+process/fix_alpha_border=true

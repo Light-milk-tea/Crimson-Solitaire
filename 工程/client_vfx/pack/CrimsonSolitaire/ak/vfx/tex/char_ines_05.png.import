@@ -1,0 +1,16 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+path="res://CrimsonSolitaire/_imported/char_ines_05.png-c695424698a5baaf0525f6f10b00b098.ctex"
+
+[deps]
+
+source_file="res://CrimsonSolitaire/ak/vfx/tex/char_ines_05.png"
+dest_files=["res://CrimsonSolitaire/_imported/char_ines_05.png-c695424698a5baaf0525f6f10b00b098.ctex"]
+
+[params]
+
+compress/mode=0
+mipmaps/generate=false
+process/fix_alpha_border=true

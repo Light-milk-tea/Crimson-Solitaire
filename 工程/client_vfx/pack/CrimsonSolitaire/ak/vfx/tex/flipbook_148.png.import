@@ -1,0 +1,16 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+path="res://CrimsonSolitaire/_imported/flipbook_148.png-c88bd7c7bae9dc2dd4d8868c6d425da9.ctex"
+
+[deps]
+
+source_file="res://CrimsonSolitaire/ak/vfx/tex/flipbook_148.png"
+dest_files=["res://CrimsonSolitaire/_imported/flipbook_148.png-c88bd7c7bae9dc2dd4d8868c6d425da9.ctex"]
+
+[params]
+
+compress/mode=0
+mipmaps/generate=false
+process/fix_alpha_border=true

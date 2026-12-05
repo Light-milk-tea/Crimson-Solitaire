@@ -1,0 +1,16 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+path="res://CrimsonSolitaire/_imported/ray_36.png-0c93a95428cd462a12f3b279ce2aff31.ctex"
+
+[deps]
+
+source_file="res://CrimsonSolitaire/ak/vfx/tex/ray_36.png"
+dest_files=["res://CrimsonSolitaire/_imported/ray_36.png-0c93a95428cd462a12f3b279ce2aff31.ctex"]
+
+[params]
+
+compress/mode=0
+mipmaps/generate=false
+process/fix_alpha_border=true

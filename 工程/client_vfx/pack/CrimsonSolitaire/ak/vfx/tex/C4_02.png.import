@@ -1,0 +1,16 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+path="res://CrimsonSolitaire/_imported/C4_02.png-59d23f598614846e099e1d1f0e252524.ctex"
+
+[deps]
+
+source_file="res://CrimsonSolitaire/ak/vfx/tex/C4_02.png"
+dest_files=["res://CrimsonSolitaire/_imported/C4_02.png-59d23f598614846e099e1d1f0e252524.ctex"]
+
+[params]
+
+compress/mode=0
+mipmaps/generate=false
+process/fix_alpha_border=true

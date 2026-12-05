@@ -1,0 +1,16 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+path="res://CrimsonSolitaire/_imported/star_118.png-c6a00697fa42679b11d744fb5f85db8a.ctex"
+
+[deps]
+
+source_file="res://CrimsonSolitaire/ak/vfx/tex/star_118.png"
+dest_files=["res://CrimsonSolitaire/_imported/star_118.png-c6a00697fa42679b11d744fb5f85db8a.ctex"]
+
+[params]
+
+compress/mode=0
+mipmaps/generate=false
+process/fix_alpha_border=true

@@ -1,0 +1,16 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+path="res://CrimsonSolitaire/_imported/shazi_01.png-6a8be53c24044455c2eb0a23f41f97ef.ctex"
+
+[deps]
+
+source_file="res://CrimsonSolitaire/ak/vfx/tex/shazi_01.png"
+dest_files=["res://CrimsonSolitaire/_imported/shazi_01.png-6a8be53c24044455c2eb0a23f41f97ef.ctex"]
+
+[params]
+
+compress/mode=0
+mipmaps/generate=false
+process/fix_alpha_border=true

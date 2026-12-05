@@ -1,0 +1,16 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+path="res://CrimsonSolitaire/_imported/trail_71.png-12cdb63ed329e317a86a7f2873a38fd6.ctex"
+
+[deps]
+
+source_file="res://CrimsonSolitaire/ak/vfx/tex/trail_71.png"
+dest_files=["res://CrimsonSolitaire/_imported/trail_71.png-12cdb63ed329e317a86a7f2873a38fd6.ctex"]
+
+[params]
+
+compress/mode=0
+mipmaps/generate=false
+process/fix_alpha_border=true

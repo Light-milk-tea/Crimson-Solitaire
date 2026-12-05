@@ -7,12 +7,82 @@ using MegaCrit.Sts2.Core.TestSupport;
 
 namespace CrimsonSolitaire.Vfx;
 
+// 播放从官方客户端提取的粒子特效。数据由 tools/client_vfx.py 生成，算法与那里的预览一致。
 internal static class SolitaireFx
 {
     private const string Root = "res://CrimsonSolitaire/ak/vfx/";
-    private const float WorldUnitPx = 277.77777f;
+
+    // 官方特效的一个世界单位在本作画面上的像素。
+    private const float UnitPx = 210f;
+
+    // 原特效是给全屏战场用的，单张贴图最大只放到这么大。
+    private const float MaxSpritePx = 760f;
+
+    private const float RateWindow = 0.5f;
 
     private static readonly HashSet<string> Reported = [];
+
+    private static readonly Dictionary<string, Layer[]> Loaded = [];
+
+    private static readonly CanvasItemMaterial Glow = new() { BlendMode = CanvasItemMaterial.BlendModeEnum.Add };
+
+    private sealed class Layer
+    {
+        public required Texture2D Texture;
+        public bool Add;
+        public float[] St = [];
+        public float[] Tint = [];
+        public float[] Pos = [];
+        public Vector3 Axis;
+        public float Stretch;
+        public float[] Delay = [];
+        public float Duration;
+        public float[] Life = [];
+        public float[] Speed = [];
+        public float[] Size = [];
+        public float[] Rot = [];
+        public float[] Spin = [];
+        public float[][] Color = [];
+        public (float At, float[] Count)[] Bursts = [];
+        public float Rate;
+        public int ShapeType;
+        public float ShapeRadius;
+        public float ShapeAngle;
+        public float[][]? Fade;
+        public float[]? Grow;
+        public float[]? Drag;
+        public Sheet? Sheet;
+    }
+
+    private sealed class Sheet
+    {
+        public int X;
+        public int Y;
+        public int Row;
+        public int Cells;
+        public float Cycles;
+        public float[] Start = [];
+        public float[] Frames = [];
+        public float[]? Pick;
+    }
+
+    private sealed class Particle
+    {
+        public required Layer Layer;
+        public required Sprite2D Sprite;
+        public float Born;
+        public float Life;
+        public float Size;
+        public float Rot;
+        public float Spin;
+        public float Speed;
+        public float Pick;
+        public Vector2 Dir;
+        public Vector2 Start;
+        public Color Tint;
+        public Rect2 Region;
+        public bool Done;
+    }
 
     public static void PlayOn(Creature target, string effectName)
     {
@@ -30,47 +100,8 @@ internal static class SolitaireFx
                 return;
             }
 
-            string path = Root + effectName + ".json";
-            if (!Godot.FileAccess.FileExists(path))
-            {
-                Report("缺少特效 " + path);
-                return;
-            }
-
-            using JsonDocument document = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(path));
-            Transform2D transform = body.GetGlobalTransform();
-            float unitPx = WorldUnitPx * Math.Abs(transform.Scale.Y);
-            if (unitPx < 8f)
-            {
-                unitPx = 80f;
-            }
-
             Vector2 at = body.VfxSpawnPosition;
-            foreach (JsonElement node in document.RootElement.GetProperty("nodes").EnumerateArray())
-            {
-                if (!node.TryGetProperty("ps", out JsonElement particle))
-                {
-                    continue;
-                }
-
-                if (!particle.TryGetProperty("render", out JsonElement render) || !render.TryGetProperty("enabled", out JsonElement enabled) || !enabled.GetBoolean())
-                {
-                    continue;
-                }
-
-                if (!render.TryGetProperty("mat", out JsonElement material) || !material.TryGetProperty("tex", out JsonElement textureName))
-                {
-                    continue;
-                }
-
-                int count = BurstCount(particle);
-                if (count <= 0)
-                {
-                    continue;
-                }
-
-                Spawn(container, at, unitPx, textureName.GetString(), material, particle, render, count);
-            }
+            Play(container, effectName, at, at, 0f);
         }
         catch (Exception exception)
         {
@@ -78,6 +109,7 @@ internal static class SolitaireFx
         }
     }
 
+    // 从出手的人飞到挨打的人。
     public static void Fly(Creature from, Creature to, string effectName, float seconds)
     {
         if (TestMode.IsOn || seconds <= 0f)
@@ -95,39 +127,7 @@ internal static class SolitaireFx
                 return;
             }
 
-            if (!TryFirstSprite(effectName, out SpriteLook? look) || look == null)
-            {
-                return;
-            }
-
-            Vector2 start = origin.VfxSpawnPosition;
-            Vector2 end = destination.VfxSpawnPosition;
-            Vector2 delta = end - start;
-            Sprite2D sprite = new()
-            {
-                Texture = look.Texture,
-                Centered = true,
-                Modulate = look.Tint,
-                Rotation = delta.Angle(),
-                Scale = ScaleFor(look.Width, 90f, 0.55f, true),
-                ZIndex = 30
-            };
-            if (look.HasFrame)
-            {
-                sprite.RegionEnabled = true;
-                sprite.RegionRect = look.Frame;
-            }
-
-            if (look.Additive)
-            {
-                sprite.Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add };
-            }
-
-            container.AddChild(sprite);
-            sprite.GlobalPosition = start;
-            Tween tween = sprite.CreateTween();
-            tween.TweenProperty(sprite, "global_position", end, seconds);
-            tween.TweenCallback(Callable.From(sprite.QueueFree));
+            Play(container, effectName, origin.VfxSpawnPosition, destination.VfxSpawnPosition, seconds);
         }
         catch (Exception exception)
         {
@@ -135,297 +135,306 @@ internal static class SolitaireFx
         }
     }
 
-    private sealed class SpriteLook
+    private static void Play(Control container, string effectName, Vector2 from, Vector2 to, float flight)
     {
-        public required Texture2D Texture { get; init; }
+        Layer[] layers = Load(effectName);
+        if (layers.Length == 0)
+        {
+            return;
+        }
 
-        public required bool Additive { get; init; }
+        Node2D root = new() { ZIndex = 20 };
+        container.AddChild(root);
+        root.GlobalPosition = Vector2.Zero;
 
-        public required Color Tint { get; init; }
+        // 弹道占整段蓄力的后半程，前半程是抬手。
+        float launch = flight * 0.45f;
+        float airtime = flight - launch;
+        List<Particle> particles = [];
+        float end = 0f;
+        foreach (Layer layer in layers)
+        {
+            foreach (float born in Births(layer, airtime))
+            {
+                float along = airtime > 0f ? Math.Clamp(born / airtime, 0f, 1f) : 0f;
+                Particle particle = Emit(layer, from.Lerp(to, along), launch + born);
+                root.AddChild(particle.Sprite);
+                particles.Add(particle);
+                end = Math.Max(end, particle.Born + particle.Life);
+            }
+        }
 
-        public required bool HasFrame { get; init; }
+        if (particles.Count == 0)
+        {
+            root.QueueFree();
+            return;
+        }
 
-        public required Rect2 Frame { get; init; }
-
-        public required float Width { get; init; }
+        Tween tween = root.CreateTween();
+        tween.TweenMethod(Callable.From<float>(now => Step(particles, now)), 0f, end, end);
+        tween.TweenCallback(Callable.From(root.QueueFree));
     }
 
-    private static bool TryFirstSprite(string effectName, out SpriteLook? look)
+    private static IEnumerable<float> Births(Layer layer, float airtime)
     {
-        look = null;
+        float delay = Between(layer.Delay);
+        if (airtime <= 0f)
+        {
+            foreach ((float at, float[] count) in layer.Bursts)
+            {
+                int total = Math.Min(24, (int)MathF.Round(Between(count)));
+                for (int i = 0; i < total; i++)
+                {
+                    yield return delay + at;
+                }
+            }
+        }
+
+        // 弹道沿途一直喷，其余特效只喷开头一小段。
+        float window = airtime > 0f ? airtime : Math.Min(layer.Duration, RateWindow);
+        float rate = airtime > 0f ? Math.Max(layer.Rate, 24f) : layer.Rate;
+        int emitted = Math.Min(24, (int)MathF.Round(rate * window));
+        for (int i = 0; i < emitted; i++)
+        {
+            yield return (airtime > 0f ? 0f : delay) + (window * i / emitted);
+        }
+    }
+
+    private static Particle Emit(Layer layer, Vector2 at, float born)
+    {
+        float spread = layer.ShapeType switch
+        {
+            0 or 1 or 2 or 3 => MathF.PI,
+            4 or 7 or 8 or 9 => Mathf.DegToRad(Math.Min(90f, layer.ShapeAngle)),
+            _ => 0f
+        };
+        float theta = spread * MathF.Sqrt(Random.Shared.NextSingle());
+        float phi = Random.Shared.NextSingle() * MathF.Tau;
+        Vector3 axis = layer.Axis;
+        Vector3 side = Math.Abs(axis.Z) < 0.99f ? new Vector3(-axis.Y, axis.X, 0f).Normalized() : Vector3.Right;
+        Vector3 up = axis.Cross(side);
+        Vector3 around = (side * MathF.Cos(phi)) + (up * MathF.Sin(phi));
+        Vector3 direction = (axis * MathF.Cos(theta)) + (around * MathF.Sin(theta));
+        Vector2 start = new(layer.Pos[0], layer.Pos[1]);
+        if (layer.ShapeType >= 0)
+        {
+            float radius = layer.ShapeRadius * MathF.Sqrt(Random.Shared.NextSingle());
+            start += new Vector2(around.X, around.Y) * radius;
+        }
+
+        float mix = Random.Shared.NextSingle();
+        float[][] colors = layer.Color;
+        Color color = colors.Length == 2
+            ? ToColor(colors[0]).Lerp(ToColor(colors[1]), mix)
+            : ToColor(colors[(int)(mix * colors.Length) % colors.Length]);
+
+        Texture2D texture = layer.Texture;
+        Rect2 region = new(layer.St[2] * texture.GetWidth(), layer.St[3] * texture.GetHeight(), layer.St[0] * texture.GetWidth(), layer.St[1] * texture.GetHeight());
+        if (region.Size.X < 1f || region.Size.Y < 1f)
+        {
+            region = new Rect2(0f, 0f, texture.GetWidth(), texture.GetHeight());
+        }
+
+        Sprite2D sprite = new()
+        {
+            Texture = texture,
+            Centered = true,
+            Visible = false,
+            RegionEnabled = true,
+            RegionRect = region
+        };
+        if (layer.Add)
+        {
+            sprite.Material = Glow;
+        }
+
+        // 原特效朝右打，这里出手的都在右边，左右翻过来。
+        return new Particle
+        {
+            Layer = layer,
+            Sprite = sprite,
+            Born = born,
+            Life = Math.Max(0.02f, Between(layer.Life)),
+            Size = Between(layer.Size),
+            Rot = Between(layer.Rot),
+            Spin = Between(layer.Spin),
+            Speed = Between(layer.Speed),
+            Pick = Random.Shared.NextSingle(),
+            Dir = new Vector2(-direction.X, -direction.Y),
+            Start = at + (new Vector2(-start.X, -start.Y) * UnitPx),
+            Tint = color * ToColor(layer.Tint),
+            Region = region
+        };
+    }
+
+    private static void Step(List<Particle> particles, float now)
+    {
+        foreach (Particle particle in particles)
+        {
+            if (particle.Done || now < particle.Born)
+            {
+                continue;
+            }
+
+            Sprite2D sprite = particle.Sprite;
+            float age = now - particle.Born;
+            if (age > particle.Life)
+            {
+                sprite.Visible = false;
+                particle.Done = true;
+                continue;
+            }
+
+            Layer layer = particle.Layer;
+            float progress = age / particle.Life;
+            float pixels = Math.Min(MaxSpritePx, particle.Size * UnitPx * (layer.Grow != null ? Sample(layer.Grow, progress) : 1f));
+            Color color = particle.Tint;
+            if (layer.Fade != null)
+            {
+                color *= SampleColor(layer.Fade, progress);
+            }
+
+            sprite.Visible = pixels >= 1f && color.A > 0.004f;
+            if (!sprite.Visible)
+            {
+                continue;
+            }
+
+            Rect2 region = layer.Sheet != null ? Cell(layer.Sheet, particle, progress) : particle.Region;
+            sprite.RegionRect = region;
+            sprite.Modulate = color;
+            sprite.GlobalPosition = particle.Start + (particle.Dir * Travel(particle, age) * UnitPx);
+            sprite.Rotation = layer.Stretch > 0f ? particle.Dir.Angle() : particle.Rot + (particle.Spin * age);
+            sprite.Scale = new Vector2(pixels * (layer.Stretch > 0f ? layer.Stretch : 1f) / region.Size.X, pixels / region.Size.Y);
+        }
+    }
+
+    private static float Travel(Particle particle, float age)
+    {
+        float speed = particle.Speed;
+        float[]? drag = particle.Layer.Drag;
+        if (drag == null || Math.Abs(speed) <= drag[0])
+        {
+            return speed * age;
+        }
+
+        float limit = MathF.CopySign(drag[0], speed);
+        float decay = -30f * MathF.Log(Math.Max(0.001f, 1f - Math.Min(0.99f, drag[1])));
+        return (limit * age) + ((speed - limit) * (1f - MathF.Exp(-decay * age)) / decay);
+    }
+
+    private static Rect2 Cell(Sheet sheet, Particle particle, float progress)
+    {
+        float start = Mathf.Lerp(sheet.Start[0], sheet.Start[1], particle.Pick);
+        float frame = sheet.Pick != null ? Mathf.Lerp(sheet.Pick[0], sheet.Pick[1], particle.Pick) : Sample(sheet.Frames, progress);
+        int index = (int)((start + (frame * sheet.Cycles)) * sheet.Cells) % sheet.Cells;
+        int column = sheet.Row == -1 ? index % sheet.X : index;
+        int row = sheet.Row switch
+        {
+            -1 => index / sheet.X,
+            -2 => (int)(particle.Pick * sheet.Y) % sheet.Y,
+            _ => sheet.Row
+        };
+        Vector2 size = particle.Region.Size / new Vector2(sheet.X, sheet.Y);
+        return new Rect2(particle.Region.Position + (size * new Vector2(column, row)), size);
+    }
+
+    private static Layer[] Load(string effectName)
+    {
+        if (Loaded.TryGetValue(effectName, out Layer[]? known) && known.All(layer => GodotObject.IsInstanceValid(layer.Texture)))
+        {
+            return known;
+        }
+
         string path = Root + effectName + ".json";
         if (!Godot.FileAccess.FileExists(path))
         {
             Report("缺少特效 " + path);
-            return false;
+            return [];
         }
 
         using JsonDocument document = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(path));
-        foreach (JsonElement node in document.RootElement.GetProperty("nodes").EnumerateArray())
+        List<Layer> layers = [];
+        foreach (JsonElement node in document.RootElement.GetProperty("layers").EnumerateArray())
         {
-            if (!node.TryGetProperty("ps", out JsonElement particle) || !particle.TryGetProperty("render", out JsonElement render))
-            {
-                continue;
-            }
-
-            if (!render.TryGetProperty("enabled", out JsonElement enabled) || !enabled.GetBoolean())
-            {
-                continue;
-            }
-
-            if (!render.TryGetProperty("mat", out JsonElement material) || !material.TryGetProperty("tex", out JsonElement textureName))
-            {
-                continue;
-            }
-
-            string? name = textureName.GetString();
-            if (string.IsNullOrEmpty(name))
-            {
-                continue;
-            }
-
+            string name = node.GetProperty("tex").GetString()!;
             Texture2D? texture = ResourceLoader.Load<Texture2D>(Root + "tex/" + name + ".png", cacheMode: ResourceLoader.CacheMode.Reuse);
             if (texture == null)
             {
+                Report("缺少特效贴图 " + name);
                 continue;
             }
 
-            bool hasFrame = false;
-            Rect2 frame = default;
-            float width = Math.Max(1, texture.GetWidth());
-            if (material.TryGetProperty("st", out JsonElement st) && st.GetArrayLength() >= 4)
-            {
-                float scaleX = st[0].GetSingle();
-                float scaleY = st[1].GetSingle();
-                float offsetX = st[2].GetSingle();
-                float offsetY = st[3].GetSingle();
-                if (scaleX < 0.99f || scaleY < 0.99f || offsetX > 0.01f || offsetY > 0.01f)
-                {
-                    hasFrame = true;
-                    float textureWidth = texture.GetWidth();
-                    float textureHeight = texture.GetHeight();
-                    frame = new Rect2(offsetX * textureWidth, offsetY * textureHeight, Math.Max(1f, scaleX * textureWidth), Math.Max(1f, scaleY * textureHeight));
-                    if (scaleX is > 0f and < 0.99f)
-                    {
-                        width = Math.Max(1f, textureWidth * scaleX);
-                    }
-                }
-            }
-
-            look = new SpriteLook
+            JsonElement shape = node.GetProperty("shape");
+            float[] axis = Numbers(node.GetProperty("axis"));
+            layers.Add(new Layer
             {
                 Texture = texture,
-                Additive = material.TryGetProperty("blend", out JsonElement blend) && blend.GetString() == "add",
-                Tint = Tint(material),
-                HasFrame = hasFrame,
-                Frame = frame,
-                Width = width
-            };
-            return true;
+                Add = node.GetProperty("add").GetBoolean(),
+                St = Numbers(node.GetProperty("st")),
+                Tint = Numbers(node.GetProperty("tint")),
+                Pos = Numbers(node.GetProperty("pos")),
+                Axis = new Vector3(axis[0], axis[1], axis[2]),
+                Stretch = node.GetProperty("stretch").GetSingle(),
+                Delay = Numbers(node.GetProperty("delay")),
+                Duration = node.GetProperty("duration").GetSingle(),
+                Life = Numbers(node.GetProperty("life")),
+                Speed = Numbers(node.GetProperty("speed")),
+                Size = Numbers(node.GetProperty("size")),
+                Rot = Numbers(node.GetProperty("rot")),
+                Spin = node.TryGetProperty("spin", out JsonElement spin) ? Numbers(spin) : [0f, 0f],
+                Color = Table(node.GetProperty("color")),
+                Bursts = node.GetProperty("bursts").EnumerateArray().Select(burst => (burst.GetProperty("t").GetSingle(), Numbers(burst.GetProperty("n")))).ToArray(),
+                Rate = node.GetProperty("rate").GetSingle(),
+                ShapeType = shape.GetProperty("type").GetInt32(),
+                ShapeRadius = shape.GetProperty("radius").GetSingle(),
+                ShapeAngle = shape.GetProperty("angle").GetSingle(),
+                Fade = node.TryGetProperty("fade", out JsonElement fade) ? Table(fade) : null,
+                Grow = node.TryGetProperty("grow", out JsonElement grow) ? Numbers(grow) : null,
+                Drag = node.TryGetProperty("drag", out JsonElement drag) ? Numbers(drag) : null,
+                Sheet = node.TryGetProperty("sheet", out JsonElement sheet) ? ReadSheet(sheet) : null
+            });
         }
 
-        return false;
+        return Loaded[effectName] = layers.ToArray();
     }
 
-    private static void Spawn(Node container, Vector2 at, float unitPx, string? textureName, JsonElement material, JsonElement particle, JsonElement render, int count)
+    private static Sheet ReadSheet(JsonElement sheet)
     {
-        if (string.IsNullOrEmpty(textureName))
+        return new Sheet
         {
-            return;
-        }
-
-        Texture2D? texture = ResourceLoader.Load<Texture2D>(Root + "tex/" + textureName + ".png", cacheMode: ResourceLoader.CacheMode.Reuse);
-        if (texture == null)
-        {
-            Report("缺少特效贴图 " + textureName);
-            return;
-        }
-
-        float life = RandomScalar(particle, "life", 0.2f);
-        bool additive = material.TryGetProperty("blend", out JsonElement blend) && blend.GetString() == "add";
-        Color tint = Tint(material);
-        float startSize = Scalar(particle, "size", 1f);
-        float endSize = EndSize(particle, startSize);
-        bool stretch = render.TryGetProperty("mode", out JsonElement mode) && mode.GetInt32() == 1;
-        float speed = Scalar(particle, "speed", 0f);
-        float textureWidth = FrameWidth(texture, material);
-
-        for (int i = 0; i < count; i++)
-        {
-            float size = RandomScalar(particle, "size", startSize);
-            Sprite2D sprite = new()
-            {
-                Texture = texture,
-                Centered = true,
-                Modulate = tint,
-                GlobalPosition = at,
-                Rotation = Random.Shared.NextSingle() * MathF.Tau,
-                Scale = ScaleFor(textureWidth, unitPx, size, stretch),
-                ZIndex = 20
-            };
-            ApplyFrame(sprite, texture, material);
-            if (additive)
-            {
-                sprite.Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add };
-            }
-
-            container.AddChild(sprite);
-            sprite.GlobalPosition = at;
-            Tween tween = sprite.CreateTween();
-            tween.SetParallel(true);
-            tween.TweenProperty(sprite, "modulate:a", 0f, life);
-            tween.TweenProperty(sprite, "scale", ScaleFor(textureWidth, unitPx, endSize, stretch), life);
-            Vector2 drift = RandomOffset(speed, unitPx);
-            if (drift != Vector2.Zero)
-            {
-                tween.TweenProperty(sprite, "global_position", at + drift, life);
-            }
-
-            tween.Chain().TweenCallback(Callable.From(sprite.QueueFree));
-        }
+            X = sheet.GetProperty("x").GetInt32(),
+            Y = sheet.GetProperty("y").GetInt32(),
+            Row = sheet.GetProperty("row").GetInt32(),
+            Cells = sheet.GetProperty("cells").GetInt32(),
+            Cycles = sheet.GetProperty("cycles").GetSingle(),
+            Start = Numbers(sheet.GetProperty("start")),
+            Frames = Numbers(sheet.GetProperty("frames")),
+            Pick = sheet.TryGetProperty("pick", out JsonElement pick) ? Numbers(pick) : null
+        };
     }
 
-    private static void ApplyFrame(Sprite2D sprite, Texture2D texture, JsonElement material)
+    private static float[] Numbers(JsonElement array) => array.EnumerateArray().Select(item => item.GetSingle()).ToArray();
+
+    private static float[][] Table(JsonElement array) => array.EnumerateArray().Select(Numbers).ToArray();
+
+    private static float Between(float[] range) => range[0] + ((range[1] - range[0]) * Random.Shared.NextSingle());
+
+    private static float Sample(float[] table, float progress)
     {
-        if (!material.TryGetProperty("st", out JsonElement frame) || frame.GetArrayLength() < 4)
-        {
-            return;
-        }
-
-        float scaleX = frame[0].GetSingle();
-        float scaleY = frame[1].GetSingle();
-        float offsetX = frame[2].GetSingle();
-        float offsetY = frame[3].GetSingle();
-        if (scaleX > 0.99f && scaleY > 0.99f && offsetX < 0.01f && offsetY < 0.01f)
-        {
-            return;
-        }
-
-        float width = texture.GetWidth();
-        float height = texture.GetHeight();
-        sprite.RegionEnabled = true;
-        sprite.RegionRect = new Rect2(offsetX * width, offsetY * height, Math.Max(1f, scaleX * width), Math.Max(1f, scaleY * height));
+        float at = Math.Clamp(progress, 0f, 1f) * (table.Length - 1);
+        int index = Math.Min((int)at, table.Length - 2);
+        return Mathf.Lerp(table[index], table[index + 1], at - index);
     }
 
-    private static float FrameWidth(Texture2D texture, JsonElement material)
+    private static Color SampleColor(float[][] table, float progress)
     {
-        if (material.TryGetProperty("st", out JsonElement frame) && frame.GetArrayLength() >= 1)
-        {
-            float scaleX = frame[0].GetSingle();
-            if (scaleX is > 0f and < 0.99f)
-            {
-                return Math.Max(1f, texture.GetWidth() * scaleX);
-            }
-        }
-
-        return Math.Max(1, texture.GetWidth());
+        float at = Math.Clamp(progress, 0f, 1f) * (table.Length - 1);
+        int index = Math.Min((int)at, table.Length - 2);
+        return ToColor(table[index]).Lerp(ToColor(table[index + 1]), at - index);
     }
 
-    private static int BurstCount(JsonElement particle)
-    {
-        if (!particle.TryGetProperty("bursts", out JsonElement bursts))
-        {
-            return 0;
-        }
-
-        int total = 0;
-        foreach (JsonElement burst in bursts.EnumerateArray())
-        {
-            if (burst.TryGetProperty("n", out JsonElement number))
-            {
-                total += (int)MathF.Round(Scalar(number, 0f));
-            }
-        }
-
-        float rate = Scalar(particle, "rate", 0f);
-        float duration = Scalar(particle, "duration", 0f);
-        if (rate > 0f && duration > 0f)
-        {
-            total += (int)MathF.Round(rate * MathF.Min(duration, 0.35f));
-        }
-
-        return Math.Clamp(total, 0, 24);
-    }
-
-    private static float RandomScalar(JsonElement owner, string property, float fallback)
-    {
-        if (!owner.TryGetProperty(property, out JsonElement value) || value.ValueKind != JsonValueKind.Object)
-        {
-            return Scalar(owner, property, fallback);
-        }
-
-        float start = value.TryGetProperty("a", out JsonElement amount) ? amount.GetSingle() : fallback;
-        if (value.TryGetProperty("m", out JsonElement mode) && mode.GetInt32() == 2 && value.TryGetProperty("b", out JsonElement end))
-        {
-            float other = end.GetSingle();
-            return start + ((other - start) * Random.Shared.NextSingle());
-        }
-
-        return start;
-    }
-
-    private static float Scalar(JsonElement owner, string property, float fallback)
-    {
-        return owner.TryGetProperty(property, out JsonElement value) ? Scalar(value, fallback) : fallback;
-    }
-
-    private static float Scalar(JsonElement value, float fallback)
-    {
-        if (value.ValueKind == JsonValueKind.Number)
-        {
-            return value.GetSingle();
-        }
-
-        if (value.ValueKind == JsonValueKind.Object && value.TryGetProperty("a", out JsonElement amount))
-        {
-            return amount.GetSingle();
-        }
-
-        return fallback;
-    }
-
-    private static float EndSize(JsonElement particle, float start)
-    {
-        if (!particle.TryGetProperty("size", out JsonElement size))
-        {
-            return start;
-        }
-
-        if (size.TryGetProperty("m", out JsonElement mode) && mode.GetInt32() == 2 && size.TryGetProperty("b", out JsonElement end))
-        {
-            return end.GetSingle();
-        }
-
-        return start;
-    }
-
-    private static Vector2 ScaleFor(float textureWidth, float unitPx, float size, bool stretch)
-    {
-        float pixels = Math.Max(4f, unitPx * size) / textureWidth;
-        return new Vector2(stretch ? pixels * 2.2f : pixels, pixels);
-    }
-
-    private static Vector2 RandomOffset(float speed, float unitPx)
-    {
-        if (speed <= 0f)
-        {
-            return Vector2.Zero;
-        }
-
-        float angle = Random.Shared.NextSingle() * MathF.Tau;
-        float distance = speed * unitPx * 0.08f;
-        return new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * distance;
-    }
-
-    private static Color Tint(JsonElement material)
-    {
-        if (!material.TryGetProperty("tint", out JsonElement tint) || tint.GetArrayLength() < 4)
-        {
-            return Colors.White;
-        }
-
-        return new Color(tint[0].GetSingle(), tint[1].GetSingle(), tint[2].GetSingle(), tint[3].GetSingle());
-    }
+    private static Color ToColor(float[] value) => new(value[0], value[1], value[2], value[3]);
 
     private static void Report(string message)
     {

@@ -1,0 +1,16 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+path="res://CrimsonSolitaire/_imported/shangdian_04.png-b2e25983f90bce3ad44c213f9f23cf59.ctex"
+
+[deps]
+
+source_file="res://CrimsonSolitaire/ak/vfx/tex/shangdian_04.png"
+dest_files=["res://CrimsonSolitaire/_imported/shangdian_04.png-b2e25983f90bce3ad44c213f9f23cf59.ctex"]
+
+[params]
+
+compress/mode=0
+mipmaps/generate=false
+process/fix_alpha_border=true

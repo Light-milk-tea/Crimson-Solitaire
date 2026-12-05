@@ -1,0 +1,16 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+path="res://CrimsonSolitaire/_imported/enemy_bldkgt_03.png-72112978ef397594c00486d0ceeca75a.ctex"
+
+[deps]
+
+source_file="res://CrimsonSolitaire/ak/vfx/tex/enemy_bldkgt_03.png"
+dest_files=["res://CrimsonSolitaire/_imported/enemy_bldkgt_03.png-72112978ef397594c00486d0ceeca75a.ctex"]
+
+[params]
+
+compress/mode=0
+mipmaps/generate=false
+process/fix_alpha_border=true
