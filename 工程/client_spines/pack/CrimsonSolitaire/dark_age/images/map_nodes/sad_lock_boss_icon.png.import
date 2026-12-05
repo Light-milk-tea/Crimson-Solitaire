@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://CrimsonSolitaire/_imported/sad_lock_boss_icon.png-3d3e84663046130f405fe2dd908f928c.ctex"
+path="res://CrimsonSolitaire/_imported/sad_lock_boss_icon.png-b9f509c13de75415f42d5e6cf675ca60.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +10,7 @@ metadata={
 [deps]
 
 source_file="res://CrimsonSolitaire/dark_age/images/map_nodes/sad_lock_boss_icon.png"
-dest_files=["res://CrimsonSolitaire/_imported/sad_lock_boss_icon.png-3d3e84663046130f405fe2dd908f928c.ctex"]
+dest_files=["res://CrimsonSolitaire/_imported/sad_lock_boss_icon.png-b9f509c13de75415f42d5e6cf675ca60.ctex"]
 
 [params]
 
