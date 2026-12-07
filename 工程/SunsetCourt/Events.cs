@@ -1,4 +1,5 @@
 using CrimsonSolitaire.SunsetCourt.Relics;
+using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Gold;
 using MegaCrit.Sts2.Core.Events;
@@ -6,64 +7,18 @@ using MegaCrit.Sts2.Core.Factories;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes.CommonUi;
+using MegaCrit.Sts2.Core.Rewards;
 using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.ValueProps;
 using STS2RitsuLib.Scaffolding.Content;
 
 namespace CrimsonSolitaire.SunsetCourt.Events;
 
-public abstract class SunsetEvent : ModEventTemplate
-{
-    public override bool IsShared => false;
-
-    protected abstract string PortraitPath { get; }
-
-    public override EventAssetProfile AssetProfile => new(InitialPortraitPath: PortraitPath);
-
-    public override IEnumerable<string> GetAssetPaths(IRunState runState)
-    {
-        string missing = "res://images/events/" + Id.Entry.ToLowerInvariant() + ".png";
-        return base.GetAssetPaths(runState)
-            .Where(path => !string.Equals(path, missing, StringComparison.Ordinal))
-            .Append(PortraitPath)
-            .Distinct(StringComparer.Ordinal);
-    }
-
-    protected override IReadOnlyList<EventOption> GenerateInitialOptions() => [];
-
-    protected EventOption Choice(Func<Task> onChosen, string optionKey, string pageKey = "INITIAL") =>
-        new(this, onChosen, $"{Id.Entry}.pages.{pageKey}.options.{optionKey}", []);
-
-    protected EventOption Locked(string optionKey, string pageKey = "INITIAL") =>
-        new(this, null, $"{Id.Entry}.pages.{pageKey}.options.{optionKey}", Array.Empty<IHoverTip>());
-
-    protected EventOption HpChoice(int hpLoss, Func<Task> onChosen, string optionKey, string lockedKey)
-    {
-        if (Owner!.Creature.CurrentHp <= hpLoss)
-        {
-            return Locked(lockedKey);
-        }
-
-        return Choice(onChosen, optionKey).ThatDoesDamage(hpLoss);
-    }
-
-    protected void End(string pageKey) => SetEventFinished(PageDescription(pageKey));
-
-    protected Task Heal(int amount) => CreatureCmd.Heal(Owner!.Creature, amount, true);
-
-    protected Task LoseHp(int amount) =>
-        CreatureCmd.Damage(new ThrowingPlayerChoiceContext(), Owner!.Creature, amount, ValueProp.Unblockable | ValueProp.Unpowered, null, null);
-
-    protected Task GainGold(int amount) => PlayerCmd.GainGold(amount, Owner!, false);
-
-    protected Task SpendGold(int amount) => PlayerCmd.LoseGold(amount, Owner!, GoldLossType.Spent);
-
-    protected Task GainMaxHp(int amount) => CreatureCmd.GainMaxHp(Owner!.Creature, amount);
-}
 
 public sealed class PuppetHeart : SunsetEvent
 {
-    protected override string PortraitPath => "res://images/events/doll_room.png";
+    protected override string PortraitPath => "res://CrimsonSolitaire/images/events/castle_gate.png";
 
     private const int GemGold = 85;
     private const int QuietHeal = 10;
@@ -89,7 +44,7 @@ public sealed class PuppetHeart : SunsetEvent
 
 public sealed class IncenseChapel : SunsetEvent
 {
-    protected override string PortraitPath => "res://images/events/luminous_choir.png";
+    protected override string PortraitPath => "res://CrimsonSolitaire/images/events/incense_chapel.png";
 
     private const int RelicHpLoss = 11;
 
@@ -102,7 +57,7 @@ public sealed class IncenseChapel : SunsetEvent
     private async Task TakeRelics()
     {
         await LoseHp(RelicHpLoss);
-        RelicModel relic = RelicFactory.PullNextRelicFromFront(Owner!);
+        RelicModel relic = RelicFactory.PullNextRelicFromFront(Owner!, Rng);
         await RelicCmd.Obtain(relic.ToMutable(), Owner!);
         End("TAKE");
     }
@@ -118,7 +73,7 @@ public sealed class TinDetective : SunsetEvent
 {
     private const int CapLoss = 6;
 
-    protected override string PortraitPath => "res://images/events/war_historian_repy.png";
+    protected override string PortraitPath => "res://CrimsonSolitaire/images/events/tin_detective.png";
 
     protected override IReadOnlyList<EventOption> GenerateInitialOptions()
     {
@@ -130,8 +85,8 @@ public sealed class TinDetective : SunsetEvent
 
     private async Task Share()
     {
-        await CreatureCmd.LoseMaxHp(new ThrowingPlayerChoiceContext(), Owner!.Creature, CapLoss, false);
-        RelicModel relic = RelicFactory.PullNextRelicFromFront(Owner);
+        await CreatureCmd.LoseMaxHp(new ThrowingPlayerChoiceContext(), Owner!.Creature, CapLoss, null);
+        RelicModel relic = RelicFactory.PullNextRelicFromFront(Owner, Rng);
         await RelicCmd.Obtain(relic.ToMutable(), Owner);
         End("SHARE");
     }
@@ -145,7 +100,7 @@ public sealed class TinDetective : SunsetEvent
 
 public sealed class MaskedBall : SunsetEvent
 {
-    protected override string PortraitPath => "res://images/events/mirror_mask3.png";
+    protected override string PortraitPath => "res://CrimsonSolitaire/images/events/masked_ball.png";
 
     protected override IReadOnlyList<EventOption> GenerateInitialOptions()
     {
@@ -192,7 +147,7 @@ public sealed class MaskedBall : SunsetEvent
 
     private async Task Dance()
     {
-        await CreatureCmd.LoseMaxHp(new ThrowingPlayerChoiceContext(), Owner!.Creature, 4, false);
+        await CreatureCmd.LoseMaxHp(new ThrowingPlayerChoiceContext(), Owner!.Creature, 4, null);
         await Heal(10);
         End("DANCE");
     }
@@ -220,50 +175,37 @@ public sealed class MaskedBall : SunsetEvent
 
 public sealed class Release : SunsetEvent
 {
-    private const int PushHp = 11;
-    private const int DropHp = 4;
-    private const int LeaveHeal = 6;
+    protected override string PortraitPath => "res://CrimsonSolitaire/images/events/release.png";
 
-    protected override string PortraitPath => "res://images/events/doll_room.png";
-
-    protected override IReadOnlyList<EventOption> GenerateInitialOptions() =>
-    [
-        Choice(PickUp, "TAKE"),
-        Choice(Leave, "LEAVE")
-    ];
-
-    private Task PickUp()
+    protected override IReadOnlyList<EventOption> GenerateInitialOptions()
     {
-        EventOption push = Owner!.Creature.CurrentHp <= PushHp
-            ? Locked("PUSH_LOCKED", "CHASE")
-            : Choice(PushThrough, "PUSH", "CHASE");
-        SetEventState(PageDescription("CHASE"), [push, Choice(DropIt, "DROP", "CHASE")]);
-        return Task.CompletedTask;
+        EventOption look = Owner!.Creature.MaxHp <= 4 ? Locked("LOOK_LOCKED") : Choice(Look, "LOOK");
+        return [look, Choice(Leave, "LEAVE")];
     }
 
-    private async Task PushThrough()
+    private async Task Look()
     {
-        await LoseHp(PushHp);
+        await LoseMaxHp(4);
+        SetEventState(PageDescription("DOLL"), [Choice(TakeDoll, "TAKE", "DOLL")]);
+    }
+
+    private async Task TakeDoll()
+    {
+        await GainMaxHp(8);
         await RelicCmd.Obtain(ModelDb.Relic<BrokenDoll>().ToMutable(), Owner!);
-        End("KEPT");
-    }
-
-    private async Task DropIt()
-    {
-        await LoseHp(DropHp);
-        End("DROPPED");
+        End("TAKE");
     }
 
     private async Task Leave()
     {
-        await Heal(LeaveHeal);
+        await GainMaxHp(4);
         End("LEAVE");
     }
 }
 
 public sealed class ThornCrown : SunsetEvent
 {
-    protected override string PortraitPath => "res://images/events/crystal_sphere.png";
+    protected override string PortraitPath => "res://CrimsonSolitaire/images/events/thorn_crown.png";
 
     protected override IReadOnlyList<EventOption> GenerateInitialOptions() =>
     [
@@ -285,5 +227,82 @@ public sealed class ThornCrown : SunsetEvent
     {
         End("LEAVE");
         return Task.CompletedTask;
+    }
+}
+
+public sealed class DontDisturbThem : SunsetEvent
+{
+    protected override string PortraitPath => "res://CrimsonSolitaire/images/events/dont_disturb_them.png";
+
+    public override bool IsAllowed(MegaCrit.Sts2.Core.Runs.IRunState runState) =>
+        !runState.Players.Any(player => player.Relics.Any(relic => relic is ThirstHall.Relics.DanceOfTheCondemned));
+
+    protected override IReadOnlyList<EventOption> GenerateInitialOptions() =>
+    [
+        Choice(Listen, "LISTEN"),
+        Choice(WalkOff, "LEAVE")
+    ];
+
+    private Task Listen()
+    {
+        EnterCombatWithoutExitingEvent<Homeland.Encounters.SelfBindEvent>(Array.Empty<MegaCrit.Sts2.Core.Rewards.Reward>(), true);
+        return Task.CompletedTask;
+    }
+
+    private Task WalkOff()
+    {
+        End("LEAVE");
+        return Task.CompletedTask;
+    }
+
+    public override Task Resume(MegaCrit.Sts2.Core.Rooms.AbstractRoom exitedRoom)
+    {
+        SetEventState(PageDescription("AFTER"), [Choice(TakeIt, "TAKE", "AFTER"), Choice(WalkOff, "LEAVE", "AFTER")]);
+        return Task.CompletedTask;
+    }
+
+    private async Task TakeIt()
+    {
+        await RelicCmd.Obtain(ModelDb.Relic<ThirstHall.Relics.DanceOfTheCondemned>().ToMutable(), Owner!);
+        End("TAKE");
+    }
+}
+
+public sealed class RevengePlay : SunsetEvent
+{
+    protected override string PortraitPath => "res://CrimsonSolitaire/images/events/revenge_play.png";
+
+    public override bool IsAllowed(MegaCrit.Sts2.Core.Runs.IRunState runState) =>
+        runState.Players.Any(player => player.Relics.Any(relic => relic is ThirstHall.Relics.DanceOfTheCondemned))
+        && !runState.Players.Any(player => player.Relics.Any(relic => relic is ThirstHall.Relics.FirstPage));
+
+    protected override IReadOnlyList<EventOption> GenerateInitialOptions() =>
+    [
+        Choice(Read, "READ"),
+        Choice(WalkOff, "LEAVE")
+    ];
+
+    private Task Read()
+    {
+        EnterCombatWithoutExitingEvent<BloodMoon.Encounters.ObservationEvent>(Array.Empty<MegaCrit.Sts2.Core.Rewards.Reward>(), true);
+        return Task.CompletedTask;
+    }
+
+    private Task WalkOff()
+    {
+        End("LEAVE");
+        return Task.CompletedTask;
+    }
+
+    public override Task Resume(MegaCrit.Sts2.Core.Rooms.AbstractRoom exitedRoom)
+    {
+        SetEventState(PageDescription("AFTER"), [Choice(TakePage, "TAKE", "AFTER"), Choice(WalkOff, "LEAVE", "AFTER")]);
+        return Task.CompletedTask;
+    }
+
+    private async Task TakePage()
+    {
+        await RelicCmd.Obtain(ModelDb.Relic<ThirstHall.Relics.FirstPage>().ToMutable(), Owner!);
+        End("TAKE");
     }
 }

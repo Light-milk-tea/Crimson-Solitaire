@@ -76,3 +76,13 @@ public sealed class BrokenDoll : ModRelicTemplate
         "res://CrimsonSolitaire/images/relics/broken_doll_outline.png",
         "res://CrimsonSolitaire/images/relics/broken_doll.png");
 }
+
+public sealed class BlankWill : ModRelicTemplate
+{
+    public override RelicRarity Rarity => RelicRarity.Event;
+
+    public override RelicAssetProfile AssetProfile => new(
+        "res://CrimsonSolitaire/images/relics/broken_doll.png",
+        "res://CrimsonSolitaire/images/relics/broken_doll_outline.png",
+        "res://CrimsonSolitaire/images/relics/broken_doll.png");
+}
