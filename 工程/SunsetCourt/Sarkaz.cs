@@ -27,13 +27,13 @@ public sealed class SarkazWarrior : SolitaireMonster
 
     protected override float AttackHitDelay => _empowered ? 0.95f : 0.55f;
 
-    public override int MinInitialHp => Tough(76, 72);
+    public override int MinInitialHp => Tough(ByAct(76, 76, 114), ByAct(72, 72, 106));
 
-    public override int MaxInitialHp => Tough(80, 76);
+    public override int MaxInitialHp => Tough(ByAct(80, 80, 118), ByAct(76, 76, 110));
 
     public override DamageSfxType TakeDamageSfxType => DamageSfxType.Armor;
 
-    private int CleaveDamage => Deadly(11, 10);
+    private int CleaveDamage => Deadly(ByAct(11, 11, 17), ByAct(10, 10, 16));
 
     private int GuardBlock => Tough(12, 10);
 
@@ -117,17 +117,17 @@ public sealed class SarkazCaster : SolitaireMonster
 
     protected override string SceneDirectory => "res://CrimsonSolitaire/chernobog/scenes/creature_visuals/";
 
-    public override int MinInitialHp => Tough(70, 66);
+    public override int MinInitialHp => Tough(ByAct(70, 70, 90), ByAct(66, 66, 84));
 
-    public override int MaxInitialHp => Tough(74, 70);
+    public override int MaxInitialHp => Tough(ByAct(74, 74, 94), ByAct(70, 70, 88));
 
     public override DamageSfxType TakeDamageSfxType => DamageSfxType.Magic;
 
-    private int ChannelBlock => Tough(10, 8);
+    private int ChannelBlock => Tough(ByAct(10, 10, 14), ByAct(8, 8, 12));
 
-    private int SacrificeDamage => Deadly(13, 12);
+    private int SacrificeDamage => Deadly(ByAct(13, 13, 24), ByAct(12, 12, 22));
 
-    private int EmpowerDamage => Deadly(6, 5);
+    private int EmpowerDamage => Deadly(ByAct(6, 6, 8), ByAct(5, 5, 7));
 
     private bool _empowered;
 

@@ -1,3 +1,4 @@
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Models;
 
@@ -15,10 +16,13 @@ public sealed class Frozen : CardModel
 
     public override IEnumerable<string> AllPortraitPaths => [PortraitPath];
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Unplayable, CardKeyword.Retain];
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain, CardKeyword.Exhaust];
 
     public Frozen()
-        : base(-1, CardType.Status, CardRarity.Status, TargetType.None)
+        : base(1, CardType.Status, CardRarity.Status, TargetType.None)
     {
     }
+
+    // 花一点能量敲碎冰块，本身没有别的效果。
+    protected override Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay) => Task.CompletedTask;
 }

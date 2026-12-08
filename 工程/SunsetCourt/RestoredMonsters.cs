@@ -22,7 +22,7 @@ namespace CrimsonSolitaire.SunsetCourt.Monsters;
 
 public sealed class Ghost : SolitaireMonster
 {
-	private MoveState? _slip;
+	private MoveState? _lunge;
 
 	private MoveState? _fade;
 
@@ -36,6 +36,8 @@ public sealed class Ghost : SolitaireMonster
 
 	private int SlipDamage => SolitaireMonster.Deadly(ByAct(5, 7, 9), ByAct(4, 6, 8));
 
+	private int LungeDamage => SlipDamage + 3;
+
 	protected override MonsterMoveStateMachine GenerateMoveStateMachine()
 	{
 		MoveState slip = new MoveState("SLIP_MOVE", Slip, new SingleAttackIntent(SlipDamage));
@@ -47,13 +49,15 @@ public sealed class Ghost : SolitaireMonster
 		{
 			MustPerformOnceBeforeTransitioning = true
 		};
-		slip.FollowUpState = fade;
+		MoveState lunge = new MoveState("LUNGE_MOVE", Lunge, new SingleAttackIntent(LungeDamage));
+		slip.FollowUpState = lunge;
+		lunge.FollowUpState = fade;
 		fade.FollowUpState = slip;
 		step.FollowUpState = slip;
-		_slip = slip;
+		_lunge = lunge;
 		_fade = fade;
 		_step = step;
-		return Chain(slip, fade, step);
+		return Chain(slip, lunge, fade, step);
 	}
 
 	public override async Task AfterAddedToRoom()
@@ -67,16 +71,24 @@ public sealed class Ghost : SolitaireMonster
 		await ClearVanish();
 		await CreatureCmd.TriggerAnim(base.Creature, "Attack", AttackHitDelay);
 		SolitaireSfx.Play("e_imp_sword_n");
-		SolitaireFx.PlayOn(targets.FirstOrDefault((Creature creature) => creature.IsAlive) ?? base.Creature, "common_hit_01");
+		foreach (Creature victim in targets.Where((Creature creature) => creature.IsAlive).ToList())
+		{
+			SolitaireFx.PlayOn(victim, "common_hit_01");
+		}
 		await CreatureCmd.Damage(new ThrowingPlayerChoiceContext(), targets, SlipDamage, ValueProp.Unblockable | ValueProp.Move, base.Creature);
+	}
+
+	private async Task Lunge(IReadOnlyList<Creature> targets)
+	{
+		await Strike(LungeDamage, sfx: "e_imp_sword_n", effect: "common_hit_01");
 		PointFade();
 	}
 
 	private void PointFade()
 	{
-		if (_slip != null && _fade != null && _step != null)
+		if (_lunge != null && _fade != null && _step != null)
 		{
-			_slip.FollowUpState = (OtherAllies().Any() ? _fade : _step);
+			_lunge.FollowUpState = (OtherAllies().Any() ? _fade : _step);
 		}
 	}
 
@@ -143,13 +155,6 @@ public sealed class Ghost : SolitaireMonster
 		}
 	}
 
-	private async Task Hush(IReadOnlyList<Creature> targets)
-	{
-		await ClearVanish();
-		PlayCast();
-		await GainBlock(6);
-	}
-
 	private async Task ClearVanish()
 	{
 		VanishPower vanish = base.Creature.GetPower<VanishPower>();
@@ -179,7 +184,7 @@ public sealed class Ghost : SolitaireMonster
 
 public sealed class SlipThroughPower : ModPowerTemplate
 {
-	public override PowerAssetProfile AssetProfile => new PowerAssetProfile("res://CrimsonSolitaire/dark_age/images/powers/vanish_power.png", "res://CrimsonSolitaire/dark_age/images/powers/vanish_power.png");
+	public override PowerAssetProfile AssetProfile => new PowerAssetProfile("res://CrimsonSolitaire/images/powers/slip_through_power.png", "res://CrimsonSolitaire/images/powers/slip_through_power.png");
 
 	public override PowerType Type => PowerType.Buff;
 

@@ -1,4 +1,3 @@
-// 从 2026-11-04 成品 DLL 反编译还原，不是原始文件。
 using CrimsonSolitaire.BloodMoon.Encounters;
 using CrimsonSolitaire.Integration;
 using CrimsonSolitaire.SunsetCourt.Acts;
@@ -18,7 +17,7 @@ namespace CrimsonSolitaire.SunsetCourt;
 
 internal static class SunsetCourtContent
 {
-	internal static readonly Type[] EncounterTypes = new Type[18]
+	internal static readonly Type[] EncounterTypes = new Type[]
 	{
 		typeof(PincersWeak),
 		typeof(HoundPairWeak),
@@ -29,44 +28,29 @@ internal static class SunsetCourtContent
 		typeof(MortarSoloNormal),
 		typeof(SicilianSoloNormal),
 		typeof(BruiserSoloNormal),
-		typeof(KnightPairNormal),
+		typeof(GangNormal),
 		typeof(MortarHoundNormal),
 		typeof(ApprenticeSoloNormal),
+		typeof(SingerSoloNormal),
 		typeof(BloodboilEliteSolo),
 		typeof(VeteranElite),
-		typeof(GangElite),
+		typeof(FallenKnightsElite),
 		typeof(ColossusBoss),
 		typeof(JetBoss),
-		typeof(FallenKnightsBoss)
+		typeof(DejaVuBoss)
 	};
 
 	private static readonly Type[] EventTypes = EventRoster.ActOne;
 
-	private static readonly Type[] MonsterTypes = new Type[37]
+	private static readonly Type[] MonsterTypes = new Type[]
 	{
-		typeof(OriginiumSlug),
-		typeof(OriginiumSlugAlpha),
-		typeof(Soldier),
-		typeof(CocktailThrower),
-		typeof(MobileShieldSoldier),
-		typeof(GuerrillaFighter),
-		typeof(GuerrillaHound),
-		typeof(GuerrillaSniper),
-		typeof(GuerrillaHerald),
-		typeof(GuerrillaMortar),
-		typeof(GuerrillaShieldGuard),
-		typeof(GuerrillaAssaulter),
 		typeof(SarkazWarrior),
 		typeof(SarkazCaster),
-		typeof(SpecOpsCaster),
-		typeof(Crownslayer),
 		typeof(NamelessKnight),
 		typeof(TrainingPincerbeast),
 		typeof(HowlingApprentice),
 		typeof(BloodboilApprentice),
 		typeof(BloodboilElite),
-		typeof(BigBob),
-		typeof(WMercenary),
 		typeof(Ghost),
 		typeof(Sicilian),
 		typeof(Bruiser),
@@ -80,18 +64,14 @@ internal static class SunsetCourtContent
 		typeof(PhalanxSoldier),
 		typeof(Gravestone),
 		typeof(LostColossus),
-		typeof(JetMan)
+		typeof(JetMan),
+		typeof(WMercenary)
 	};
 
-	private static readonly Type[] PowerTypes = new Type[25]
+	private static readonly Type[] PowerTypes = new Type[]
 	{
-		typeof(RiotGearPower),
 		typeof(VanishPower),
-		typeof(SecondReloadPower),
 		typeof(FlyPower),
-		typeof(TacticalOrderPower),
-		typeof(CoverPower),
-		typeof(VengeancePower),
 		typeof(CasterArmorPower),
 		typeof(HowlingArmorPower),
 		typeof(BloodboilPower),
@@ -99,6 +79,7 @@ internal static class SunsetCourtContent
 		typeof(SlipThroughPower),
 		typeof(TrainedFistPower),
 		typeof(BladeDancePower),
+		typeof(SwornPower),
 		typeof(StoneShellPower),
 		typeof(ShackledPower),
 		typeof(PhalanxLinkPower),
@@ -109,7 +90,11 @@ internal static class SunsetCourtContent
 		typeof(SandBarrierPower),
 		typeof(InkPower),
 		typeof(StoneStunPower),
-		typeof(SlugBurstPower)
+		typeof(ChargePower),
+		typeof(SlugBurstPower),
+		typeof(DetonatorPower),
+		typeof(SetLinesPower),
+		typeof(RedlinePower)
 	};
 
 	internal static void Register(ModContentRegistry registry)
@@ -137,7 +122,8 @@ internal static class SunsetCourtContent
 		{
 			registry.RegisterPower(power);
 		}
-		registry.RegisterCard(typeof(StatusCardPool), typeof(C4));
+		registry.RegisterCard(typeof(StatusCardPool), typeof(D12));
+		registry.RegisterCard(typeof(StatusCardPool), typeof(ScrappedDraft));
 		registry.RegisterRelic<EventRelicPool, RightMigratoryEye>();
 		registry.RegisterRelic<EventRelicPool, LeftMigratoryEye>();
 		registry.RegisterRelic<EventRelicPool, KandFlower>();
