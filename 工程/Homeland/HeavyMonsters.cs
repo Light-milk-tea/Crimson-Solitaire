@@ -20,13 +20,13 @@ public sealed class RatKing : SolitaireMonster
 {
     public override string SceneName => "rat_king";
 
-    public override int MinInitialHp => Tough(142, 128);
+    public override int MinInitialHp => Tough(ByAct(162, 162, 216), ByAct(150, 150, 200));
 
     public override int MaxInitialHp => MinInitialHp;
 
-    private int SingDamage => Deadly(BelowHalf ? 18 : 13, BelowHalf ? 16 : 11);
+    private int SingDamage => Deadly(BelowHalf ? 24 : 19, BelowHalf ? 22 : 17);
 
-    private int PrisonDamage => Deadly(8, 7);
+    private int PrisonDamage => Deadly(13, 12);
 
     private bool _crossedHalf;
 
@@ -163,7 +163,7 @@ public sealed class RatKing : SolitaireMonster
 
     private async Task SummonSand()
     {
-        if (CombatState == null)
+        if (!CanSummon)
         {
             return;
         }
@@ -197,19 +197,25 @@ public sealed class Jesselton : SolitaireMonster
 {
     private bool _killer;
 
+    private MoveState? _boltMove;
+
     private MoveState? _coatMove;
 
     private MoveState? _cutMove;
 
+    private MoveState? _lungeMove;
+
     public override string SceneName => "jesselton";
 
-    public override int MinInitialHp => Tough(158, 144);
+    public override int MinInitialHp => Tough(265, 245);
 
     public override int MaxInitialHp => MinInitialHp;
 
-    private int BoltDamage => Deadly(11, 10);
+    private int BoltDamage => Deadly(25, 23);
 
-    private int CutDamage => Deadly(16, 14);
+    private int LungeDamage => Deadly(24, 22);
+
+    private int FlurryDamage => Deadly(10, 9);
 
     public override async Task AfterAddedToRoom()
     {
@@ -230,16 +236,25 @@ public sealed class Jesselton : SolitaireMonster
     {
         MoveState bolt = new("BOLT_MOVE", Bolt, new SingleAttackIntent(BoltDamage), new DebuffIntent(false));
         MoveState coat = new("COAT_MOVE", Coat, new DefendIntent());
-        MoveState cut = new("CUT_MOVE", Cut, new SingleAttackIntent(() => _killer ? CutDamage : BoltDamage))
+        MoveState cut = new("CUT_MOVE", Cut, new SingleAttackIntent(BoltDamage));
+        // 杀手形态：突进挡不住，连刺可以挡，然后收刀喘口气。
+        MoveState lunge = new("LUNGE_MOVE", targets => Pierce(targets, LungeDamage, animation: "Lunge", sfx: "e_imp_sword_h"), new SingleAttackIntent(LungeDamage))
         {
             MustPerformOnceBeforeTransitioning = true
         };
+        MoveState flurry = new("FLURRY_MOVE", _ => Strike(FlurryDamage, 3, "Kill", sfx: "e_imp_sword_h", effect: "common_hit_01"), new MultiAttackIntent(FlurryDamage, 3));
+        MoveState sheathe = new("SHEATHE_MOVE", Sheathe, new DefendIntent(), new BuffIntent());
+        lunge.FollowUpState = flurry;
+        flurry.FollowUpState = sheathe;
+        sheathe.FollowUpState = lunge;
+        _lungeMove = lunge;
         bolt.FollowUpState = coat;
         coat.FollowUpState = cut;
         cut.FollowUpState = bolt;
+        _boltMove = bolt;
         _coatMove = coat;
         _cutMove = cut;
-        return Chain(bolt, coat, cut);
+        return Chain(bolt, coat, cut, lunge, flurry, sheathe);
     }
 
     private async Task EnsureForm()
@@ -257,22 +272,20 @@ public sealed class Jesselton : SolitaireMonster
             await PowerCmd.Remove(coat);
         }
 
-        await CreatureCmd.Heal(Creature, 22, true);
+        await CreatureCmd.Heal(Creature, 30, true);
         await ApplyStrength(3);
         await ApplyPower<KillerEdgePower>(Creature, 1);
-        if (_coatMove != null && _cutMove != null)
+        if (_boltMove != null && _coatMove != null && _cutMove != null && _lungeMove != null)
         {
-            _coatMove.FollowUpState = _cutMove;
-            _cutMove.FollowUpState = _coatMove;
-            if (!IsPerformingMove && NextMove.Id == "BOLT_MOVE")
+            _boltMove.FollowUpState = _lungeMove;
+            _coatMove.FollowUpState = _lungeMove;
+            _cutMove.FollowUpState = _lungeMove;
+            if (!IsPerformingMove)
             {
-                SetMoveImmediate(_cutMove, true);
-            }
-            else
-            {
-                await RefreshIntent();
+                SetMoveImmediate(_lungeMove, true);
             }
         }
+
         foreach (Creature ally in OtherAllies().Where(creature => creature.Monster is ShackledPrisoner or ArcherPrisoner))
         {
             ShackledPower? shackles = ally.GetPower<ShackledPower>();
@@ -289,14 +302,7 @@ public sealed class Jesselton : SolitaireMonster
 
     private async Task Bolt(IReadOnlyList<Creature> targets)
     {
-        await EnsureForm();
-        if (_killer)
-        {
-            await Cut(targets);
-            return;
-        }
-
-        await Strike(BoltDamage, sfx: "e_imp_magic_m", effect: "common_magic_hit_01_m");
+        await Strike(BoltDamage, sfx: "e_imp_magic_m", flightEffect: "common_magic_trail_01_m", effect: "common_magic_hit_01_m");
         foreach (Creature foe in targets.Where(creature => creature.IsAlive))
         {
             await ApplyPower<WeakPower>(foe, 2);
@@ -305,33 +311,33 @@ public sealed class Jesselton : SolitaireMonster
 
     private async Task Coat(IReadOnlyList<Creature> targets)
     {
-        await EnsureForm();
         PlayCast();
-        await GainBlock(_killer ? 14 : 10);
+        await CreatureCmd.TriggerAnim(Creature, "Ready", 0.5f);
+        await GainBlock(12);
     }
 
-    private async Task Cut(IReadOnlyList<Creature> targets)
-    {
-        await EnsureForm();
-        if (!_killer)
-        {
-            await Strike(BoltDamage, sfx: "e_imp_sword_n", effect: "common_hit_01");
-            return;
-        }
+    private Task Cut(IReadOnlyList<Creature> targets) =>
+        Strike(BoltDamage, sfx: "e_imp_sword_n", effect: "common_hit_01");
 
-        await CreatureCmd.TriggerAnim(Creature, "Kill", AttackHitDelay);
-        SolitaireSfx.Play("e_imp_sword_h");
-        await CreatureCmd.Damage(new ThrowingPlayerChoiceContext(), targets, CutDamage, ValueProp.Move | ValueProp.Unblockable, Creature);
+    private async Task Sheathe(IReadOnlyList<Creature> targets)
+    {
+        PlayCast();
+        await GainBlock(14);
+        await ApplyStrength(2);
     }
 
     public override CreatureAnimator GenerateAnimator(MegaSprite controller)
     {
         AnimState idle = new("C1_Idle", true);
+        AnimState killer = new("C2_Idle", true);
         CreatureAnimator animator = new(idle, controller);
+        animator.AddAnyState("Idle", killer, () => _killer);
         animator.AddAnyState("Idle", idle);
         animator.AddAnyState("Attack", new AnimState("C1_Attack", false) { NextState = idle });
-        AnimState killer = AddClip(animator, null, "Phase", "C2_Idle", loop: true);
+        AddClip(animator, idle, "Ready", "C1_Skill");
+        AddClip(animator, killer, "Phase", "C1_Die");
         AddClip(animator, killer, "Kill", "C2_Attack");
+        AddClip(animator, killer, "Lunge", "C2_Skill");
         animator.AddAnyState("Dead", new AnimState("C2_Die", false));
         return animator;
     }

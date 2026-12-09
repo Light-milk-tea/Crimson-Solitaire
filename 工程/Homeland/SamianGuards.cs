@@ -17,15 +17,13 @@ public sealed class SnowDoe : SolitaireMonster
 {
     public override string SceneName => "snow_doe";
 
-    public override int MinInitialHp => Tough(120, 110);
+    public override int MinInitialHp => Tough(184, 172) + Dread(16);
 
     public override int MaxInitialHp => MinInitialHp;
 
     private int SlashDamage => Deadly(8, 7);
 
     private bool Mourning => Creature.GetPower<SolitudePower>() != null;
-
-    private int ShownSlash => SlashDamage;
 
     public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, CardModel? source, bool wasRemovalPrevented, float deathAnimLength)
     {
@@ -38,9 +36,9 @@ public sealed class SnowDoe : SolitaireMonster
 
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
-        MoveState slash = new("SLASH_MOVE", Slash, new RepeatingAttackIntent(() => (decimal)ShownSlash, () => Mourning ? 2 : 1), new DebuffIntent(false));
+        MoveState slash = new("SLASH_MOVE", Slash, new RepeatingAttackIntent(() => (decimal)SlashDamage, () => Mourning ? 2 : 1), new DebuffIntent(false));
         MoveState guard = new("GUARD_MOVE", Guard, new DefendIntent(), new DebuffIntent(false));
-        MoveState flurry = new("FLURRY_MOVE", Flurry, new RepeatingAttackIntent(() => (decimal)ShownSlash, () => Mourning ? 3 : 2), new DebuffIntent(false));
+        MoveState flurry = new("FLURRY_MOVE", Flurry, new RepeatingAttackIntent(() => (decimal)SlashDamage, () => Mourning ? 3 : 2), new DebuffIntent(false));
         slash.FollowUpState = guard;
         guard.FollowUpState = flurry;
         flurry.FollowUpState = slash;
@@ -59,18 +57,18 @@ public sealed class SnowDoe : SolitaireMonster
 
     private async Task Slash(IReadOnlyList<Creature> targets)
     {
-        await Hit(ShownSlash, Mourning ? 2 : 1, "Attack");
+        await Hit(SlashDamage, Mourning ? 2 : 1, "Attack");
     }
 
     private async Task Flurry(IReadOnlyList<Creature> targets)
     {
-        await Hit(ShownSlash, Mourning ? 3 : 2, "Attack");
+        await Hit(SlashDamage, Mourning ? 3 : 2, "Attack");
     }
 
     private async Task Hit(int damage, int hits, string animation)
     {
-        await Strike(damage, hits, animation, 0.4f, "e_imp_sword_h", "icebrk_attack_01_hit", "icebrk_attack_01_start");
-        foreach (Creature foe in CombatState.GetOpponentsOf(Creature).Where(creature => creature.IsAlive))
+        await Strike(damage, hits, animation, Mourning ? 0.4f : 0.73f, "e_imp_sword_h", "icebrk_attack_01_hit", "icebrk_attack_01_start");
+        foreach (Creature foe in CombatState.PlayerCreatures.Where(creature => creature.IsAlive))
         {
             await ColdPower.Inflict(foe, Creature, 1);
         }
@@ -87,6 +85,8 @@ public sealed class SnowDoe : SolitaireMonster
         animator.AddAnyState("Idle", idle);
         animator.AddAnyState("Attack", mourningAttack, () => Mourning);
         animator.AddAnyState("Attack", attack);
+        // 收弓拔剑，只在同伴倒下时播一次。
+        AddClip(animator, mourningIdle, "Mourn", "Skill");
         animator.AddAnyState("Dead", new AnimState("Die02", false), () => Mourning);
         animator.AddAnyState("Dead", new AnimState("Die01", false));
         return animator;
@@ -121,7 +121,7 @@ public sealed class FrostStag : SolitaireMonster
 
     public override string SceneName => "frost_stag";
 
-    public override int MinInitialHp => Tough(112, 104);
+    public override int MinInitialHp => Tough(176, 164) + Dread(16);
 
     public override int MaxInitialHp => MinInitialHp;
 
@@ -131,14 +131,11 @@ public sealed class FrostStag : SolitaireMonster
 
     private bool Mourning => Creature.GetPower<SolitudePower>() != null;
 
-    private int ShownSlash => AnyOpponent(ColdPower.IsFrozen) ? SlashDamage * 2 : SlashDamage;
-
-    private int ShownHorn => AnyOpponent(ColdPower.IsFrozen) ? HornDamage * 2 : HornDamage;
-
     public override async Task AfterAddedToRoom()
     {
         await base.AfterAddedToRoom();
         await ApplyPower<BreakthroughPower>(Creature, 1);
+        await ApplyPower<IcebreakPower>(Creature, 100);
     }
 
     public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, CardModel? source, bool wasRemovalPrevented, float deathAnimLength)
@@ -152,9 +149,9 @@ public sealed class FrostStag : SolitaireMonster
 
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
-        MoveState guard = new("GUARD_MOVE", Guard, new SingleAttackIntent(() => ShownHorn), new DefendIntent());
-        MoveState flurry = new("FLURRY_MOVE", Flurry, new RepeatingAttackIntent(() => (decimal)ShownSlash, () => Mourning ? 3 : 2));
-        MoveState mourningFlurry = new("MOURNING_FLURRY_MOVE", Flurry, new RepeatingAttackIntent(() => (decimal)ShownSlash, () => 3), new DebuffIntent(false))
+        MoveState guard = new("GUARD_MOVE", Guard, new SingleAttackIntent(() => HornDamage), new DefendIntent());
+        MoveState flurry = new("FLURRY_MOVE", Flurry, new RepeatingAttackIntent(() => (decimal)SlashDamage, () => Mourning ? 3 : 2));
+        MoveState mourningFlurry = new("MOURNING_FLURRY_MOVE", Flurry, new RepeatingAttackIntent(() => (decimal)SlashDamage, () => 3), new DebuffIntent(false))
         {
             MustPerformOnceBeforeTransitioning = true
         };
@@ -185,7 +182,7 @@ public sealed class FrostStag : SolitaireMonster
 
     private async Task Guard(IReadOnlyList<Creature> targets)
     {
-        await Strike(ShownHorn, sfx: "e_imp_sword_h", effect: "icebrk_attack_01_hit", startEffect: "icebrk_attack_01_start");
+        await Strike(HornDamage, sfx: "e_imp_sword_h", effect: "icebrk_attack_01_hit", startEffect: "icebrk_attack_01_start");
         PlayCast();
         await GainBlock(8);
     }
@@ -196,18 +193,18 @@ public sealed class FrostStag : SolitaireMonster
     {
         if (BlockBelow(targets, BreakthroughPower.Threshold))
         {
-            await Pierce(targets, ShownSlash, hits, sfx: "e_imp_sword_h", effect: "icebrk_attack_01_hit");
+            await Pierce(targets, SlashDamage, hits, sfx: "e_imp_sword_h", effect: "icebrk_attack_01_hit");
         }
         else
         {
-            await Strike(ShownSlash, hits, sfx: "e_imp_sword_h", effect: "icebrk_attack_01_hit", startEffect: "icebrk_attack_01_start");
+            await Strike(SlashDamage, hits, sfx: "e_imp_sword_h", effect: "icebrk_attack_01_hit", startEffect: "icebrk_attack_01_start");
         }
         if (!Mourning)
         {
             return;
         }
 
-        foreach (Creature foe in CombatState.GetOpponentsOf(Creature).Where(creature => creature.IsAlive))
+        foreach (Creature foe in CombatState.PlayerCreatures.Where(creature => creature.IsAlive))
         {
             await ColdPower.Inflict(foe, Creature, 1);
         }
@@ -223,7 +220,7 @@ public sealed class FrostStag : SolitaireMonster
             }
 
             await ApplyPower<SolitudePower>(ally, 1);
-            await CreatureCmd.TriggerAnim(ally, "Idle", 0f);
+            await CreatureCmd.TriggerAnim(ally, "Mourn", 0f);
             if (ally.Monster is SolitaireMonster monster)
             {
                 await monster.RefreshIntent();

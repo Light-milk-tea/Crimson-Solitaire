@@ -1,4 +1,3 @@
-// 从 2026-11-04 成品 DLL 反编译还原，不是原始文件。
 using CrimsonSolitaire.Homeland.Acts;
 using CrimsonSolitaire.Homeland.Encounters;
 using CrimsonSolitaire.Homeland.Monsters;
@@ -19,15 +18,22 @@ namespace CrimsonSolitaire.Homeland;
 
 internal static class HomelandContent
 {
-	internal static readonly Type[] EncounterTypes = new Type[13]
+	internal static readonly Type[] EncounterTypes = new Type[]
 	{
 		typeof(FistbladeWeak),
 		typeof(SurpriseWeak),
+		typeof(PrisonerWeak),
+		typeof(DublinnHoundsWeak),
 		typeof(AudienceSoloNormal),
-		typeof(PhalanxSoloNormal),
+		typeof(DeathmatchNormal),
 		typeof(PhalanxPairNormal),
 		typeof(FistSurpriseNormal),
-		typeof(ArcherSoloNormal),
+		typeof(MountainGuestsNormal),
+		typeof(CellBlockNormal),
+		typeof(StrongPrisonerNormal),
+		typeof(WizardArcherNormal),
+		typeof(DublinnVanguardNormal),
+		typeof(DublinnPatrolNormal),
 		typeof(BullyElite),
 		typeof(GravestoneElite),
 		typeof(RatKingElite),
@@ -57,20 +63,6 @@ internal static class HomelandContent
 		registry.RegisterRelic<EventRelicPool, BlankWill>();
 		registry.RegisterRelic<EventRelicPool, DanceOfTheCondemned>();
 		registry.RegisterRelic<EventRelicPool, FirstPage>();
-		registry.RegisterMonster(typeof(Lurker));
-		registry.RegisterMonster(typeof(IceSlug));
-		registry.RegisterMonster(typeof(Icecleaver));
-		registry.RegisterMonster(typeof(YetiCaster));
-		registry.RegisterMonster(typeof(YetiOperative));
-		registry.RegisterMonster(typeof(YetiSniper));
-		registry.RegisterMonster(typeof(Frostfang));
-		registry.RegisterMonster(typeof(UrsusCrossbowman));
-		registry.RegisterMonster(typeof(UrsusArmoredCaster));
-		registry.RegisterMonster(typeof(UrsusCommando));
-		registry.RegisterMonster(typeof(ArtsMaster));
-		registry.RegisterMonster(typeof(HeavyDefender));
-		registry.RegisterMonster(typeof(IllusoryDrone));
-		registry.RegisterMonster(typeof(FrostDrone));
 		registry.RegisterMonster(typeof(SnowDoe));
 		registry.RegisterMonster(typeof(FrostStag));
 		registry.RegisterMonster(typeof(WanderingPuppet));
@@ -79,20 +71,29 @@ internal static class HomelandContent
 		registry.RegisterMonster(typeof(RatKing));
 		registry.RegisterMonster(typeof(Bombtail));
 		registry.RegisterMonster(typeof(Jesselton));
+		registry.RegisterMonster(typeof(DublinnHound));
+		registry.RegisterMonster(typeof(BoxerPrisoner));
+		registry.RegisterMonster(typeof(StrongPrisoner));
+		registry.RegisterMonster(typeof(WizardPrisoner));
+		registry.RegisterMonster(typeof(DublinnGuard));
+		registry.RegisterMonster(typeof(DublinnEvocator));
+		registry.RegisterMonster(typeof(DublinnFlyer));
+		registry.RegisterMonster(typeof(TiacauhChampion));
+		registry.RegisterMonster(typeof(IcefieldCaster));
+		registry.RegisterMonster(typeof(IcefieldBerserker));
 		registry.RegisterCard(typeof(StatusCardPool), typeof(Frozen));
-		registry.RegisterCard(typeof(StatusCardPool), typeof(OriginiumCrystal));
 		registry.RegisterPower(typeof(ColdPower));
-		registry.RegisterPower(typeof(IceBurstPower));
 		registry.RegisterPower(typeof(IcebreakPower));
-		registry.RegisterPower(typeof(EngagePower));
-		registry.RegisterPower(typeof(FrostAuraPower));
-		registry.RegisterPower(typeof(FrozenMarkPower));
 		registry.RegisterPower(typeof(BreakthroughPower));
 		registry.RegisterPower(typeof(CrushLinePower));
-		registry.RegisterPower(typeof(StealthPower));
 		registry.RegisterPower(typeof(SolitudePower));
 		registry.RegisterPower(typeof(UnblockedMelodyPower));
 		registry.RegisterPower(typeof(RampagePower));
+		registry.RegisterPower(typeof(UnchainedPower));
+		registry.RegisterPower(typeof(RefractionPower));
+		registry.RegisterPower(typeof(JetHoverPower));
+		registry.RegisterPower(typeof(DuelPower));
+		registry.RegisterPower(typeof(IceBurialPower));
 	}
 
 	internal static void Install(Harmony harmony)

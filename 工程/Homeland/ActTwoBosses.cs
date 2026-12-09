@@ -16,15 +16,15 @@ public sealed class WanderingPuppet : SolitaireMonster
 {
     public override string SceneName => "wandering_puppet";
 
-    public override int MinInitialHp => Tough(198, 180);
+    public override int MinInitialHp => Tough(376, 350) + Dread(30);
 
     public override int MaxInitialHp => MinInitialHp;
 
-    private int StrikeDamage => Deadly(9, 8);
+    private int StrikeDamage => Deadly(14, 13);
 
-    private int NoteDamage => Deadly(5, 4);
+    private int NoteDamage => Deadly(9, 8);
 
-    private int ChordDamage => Deadly(7, 6);
+    private int ChordDamage => Deadly(10, 9);
 
     private int MelodyDamage => Deadly(6, 5);
 
@@ -33,6 +33,10 @@ public sealed class WanderingPuppet : SolitaireMonster
     private MoveState? _note;
 
     private MoveState? _noteFull;
+
+    private MoveState? _chord;
+
+    private MoveState? _tutti;
 
     public override async Task AfterAddedToRoom()
     {
@@ -46,14 +50,38 @@ public sealed class WanderingPuppet : SolitaireMonster
         MoveState note = new("NOTE_MOVE", Note, new SingleAttackIntent(NoteDamage), new BuffIntent());
         MoveState noteFull = new("NOTE_FULL_MOVE", Note, new SingleAttackIntent(NoteDamage));
         MoveState chord = new("CHORD_MOVE", _ => Strike(ChordDamage, 2, sfx: "e_atk_magic_n", effect: "common_magic_hit_01_m"), new MultiAttackIntent(ChordDamage, 2));
+        // 半血后和弦换成齐奏：伤害就是当前的旋律，完全挡住能把旋律压下去。
+        MoveState tutti = new("TUTTI_MOVE", Tutti, new RepeatingAttackIntent(() => Song, () => TuttiHits));
         play.FollowUpState = note;
+        tutti.FollowUpState = play;
         note.FollowUpState = chord;
         noteFull.FollowUpState = chord;
         chord.FollowUpState = play;
         _play = play;
         _note = note;
         _noteFull = noteFull;
-        return Chain(play, note, noteFull, chord);
+        _chord = chord;
+        _tutti = tutti;
+        return Chain(play, note, noteFull, chord, tutti);
+    }
+
+    private const int TuttiHits = 3;
+
+    // 被挡住一次，旋律退回这么多，但不会低过开场。
+    private const int Hushed = 4;
+
+    private int Song => IsMutable ? Creature.GetPower<UnblockedMelodyPower>()?.Amount ?? MelodyDamage : MelodyDamage;
+
+    private async Task Tutti(IReadOnlyList<Creature> targets)
+    {
+        int before = targets.Sum(creature => creature.CurrentHp);
+        await Strike(Song, TuttiHits, sfx: "e_atk_magic_n", effect: "common_magic_hit_01_m");
+        UnblockedMelodyPower? song = Creature.GetPower<UnblockedMelodyPower>();
+        int drop = Math.Min(Hushed, Song - MelodyDamage);
+        if (song != null && drop > 0 && targets.Sum(creature => creature.CurrentHp) >= before)
+        {
+            await PowerCmd.ModifyAmount(new ThrowingPlayerChoiceContext(), song, -drop, Creature, null, false);
+        }
     }
 
     private async Task Play(IReadOnlyList<Creature> targets)
@@ -70,9 +98,16 @@ public sealed class WanderingPuppet : SolitaireMonster
 
     private const int MelodyCap = 11;
 
+    private bool FullSong => IsMutable && (Creature.GetPower<UnblockedMelodyPower>()?.Amount ?? 0) >= MelodyCap;
+
     private async Task Note(IReadOnlyList<Creature> targets)
     {
         await Strike(NoteDamage, animation: "Move", sfx: "e_atk_magic_n", effect: "common_magic_hit_01_m");
+        if (_note != null && _noteFull != null)
+        {
+            _note.FollowUpState = _noteFull.FollowUpState = Wounded ? _tutti : _chord;
+        }
+
         UnblockedMelodyPower? song = Creature.GetPower<UnblockedMelodyPower>();
         if (song == null || song.Amount >= MelodyCap)
         {
@@ -85,11 +120,18 @@ public sealed class WanderingPuppet : SolitaireMonster
 
     public override CreatureAnimator GenerateAnimator(MegaSprite controller)
     {
+        // 旋律叠满以后换成衣服发亮的待机。
         AnimState idle = new("Idle_1", true);
+        AnimState glowing = new("Idle_2", true);
+        AnimState attack = new("Attack", false) { NextState = idle };
+        AnimState move = new("Move", false) { NextState = idle };
+        attack.AddNextState(glowing, () => FullSong);
+        move.AddNextState(glowing, () => FullSong);
         CreatureAnimator animator = new(idle, controller);
+        animator.AddAnyState("Idle", glowing, () => FullSong);
         animator.AddAnyState("Idle", idle);
-        animator.AddAnyState("Attack", new AnimState("Attack", false) { NextState = idle });
-        animator.AddAnyState("Move", new AnimState("Move", false) { NextState = idle });
+        animator.AddAnyState("Attack", attack);
+        animator.AddAnyState("Move", move);
         animator.AddAnyState("Dead", new AnimState("Die", false));
         return animator;
     }
@@ -101,25 +143,11 @@ public sealed class Abandoned : SolitaireMonster
 
     public override string SceneName => "the_abandoned";
 
-    public override int MinInitialHp => Tough(208, 190);
+    public override int MinInitialHp => Tough(376, 350) + Dread(30);
 
     public override int MaxInitialHp => MinInitialHp;
 
-    private int SlashDamage => Deadly(8, 7);
-
-    private MoveState? _slash;
-
-    private MoveState? _slashPlain;
-
-    private MoveState? _flurry;
-
-    private MoveState? _flurryPlain;
-
-    private MoveState? _slashAgain;
-
-    private MoveState? _slashAgainPlain;
-
-    private MoveState? _rest;
+    private int SlashDamage => Deadly(15, 14);
 
     public override async Task AfterAddedToRoom()
     {
@@ -127,99 +155,35 @@ public sealed class Abandoned : SolitaireMonster
         await ApplyPower<RampagePower>(Creature, 0);
     }
 
+    // 三连攻势加一次停手。打出血才会更疯，挡得住就一直是这个节奏。
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
-        MoveState slash = Attack("SLASH_MOVE", Slash, true);
-        MoveState slashPlain = Attack("SLASH_PLAIN_MOVE", Slash, false);
-        MoveState flurry = Attack("FLURRY_MOVE", Flurry, true);
-        MoveState flurryPlain = Attack("FLURRY_PLAIN_MOVE", Flurry, false);
-        MoveState slashAgain = Attack("SLASH_AGAIN_MOVE", Slash, true);
-        MoveState slashAgainPlain = Attack("SLASH_AGAIN_PLAIN_MOVE", Slash, false);
+        MoveState slash = new("SLASH_MOVE", targets => Rush(targets, SlashHits(), "Attack"), new RepeatingAttackIntent(() => (decimal)SlashDamage, SlashHits));
+        MoveState flurry = new("FLURRY_MOVE", targets => Rush(targets, SlashHits() + 1, "Flurry"), new RepeatingAttackIntent(() => (decimal)SlashDamage, () => SlashHits() + 1));
+        MoveState slashAgain = new("SLASH_AGAIN_MOVE", targets => Rush(targets, SlashHits(), "Attack"), new RepeatingAttackIntent(() => (decimal)SlashDamage, SlashHits));
         MoveState rest = new("REST_MOVE", Rest, new DefendIntent());
         slash.FollowUpState = flurry;
-        slashPlain.FollowUpState = flurry;
         flurry.FollowUpState = slashAgain;
-        flurryPlain.FollowUpState = slashAgain;
         slashAgain.FollowUpState = rest;
-        slashAgainPlain.FollowUpState = rest;
         rest.FollowUpState = slash;
-        _slash = slash;
-        _slashPlain = slashPlain;
-        _flurry = flurry;
-        _flurryPlain = flurryPlain;
-        _slashAgain = slashAgain;
-        _slashAgainPlain = slashAgainPlain;
-        _rest = rest;
-        return Chain(slash, slashPlain, flurry, flurryPlain, slashAgain, slashAgainPlain, rest);
-    }
-
-    private MoveState Attack(string id, Func<IReadOnlyList<Creature>, Task> action, bool gaining)
-    {
-        RepeatingAttackIntent intent = id.Contains("FLURRY", StringComparison.Ordinal)
-            ? new RepeatingAttackIntent(ShownSlash, () => 2)
-            : new RepeatingAttackIntent(ShownSlash, PredictedSlashHits);
-        return gaining
-            ? new MoveState(id, action, intent, new BuffIntent())
-            : new MoveState(id, action, intent);
+        return Chain(slash, flurry, slashAgain, rest);
     }
 
     private int RampageStacks => IsMutable ? Creature.GetPower<RampagePower>()?.Amount ?? 0 : 0;
 
-    private decimal ShownSlash() => SlashDamage + (RampageStacks >= RampageCap ? 0 : 1);
+    private int SlashHits() => RampageStacks >= 3 ? 2 : 1;
 
-    private int PredictedSlashHits()
+    private async Task Rush(IReadOnlyList<Creature> targets, int hits, string animation)
     {
-        int next = RampageStacks >= RampageCap ? RampageStacks : RampageStacks + 1;
-        return next >= 3 ? 2 : 1;
-    }
-
-    private async Task Slash(IReadOnlyList<Creature> targets)
-    {
-        int hits = await PushRampage() >= 3 ? 2 : 1;
-        await Strike(SlashDamage, hits, "Attack", sfx: "e_imp_sword_h", effect: "common_hit_01");
-        PointAfterAttack();
-    }
-
-    private async Task Flurry(IReadOnlyList<Creature> targets)
-    {
-        await PushRampage();
-        await Strike(SlashDamage, 2, "Attack", sfx: "e_imp_sword_h", effect: "common_hit_01");
-        PointAfterAttack();
-    }
-
-    private void PointAfterAttack()
-    {
-        bool capped = RampageStacks >= RampageCap;
-        if (NextMove.Id is "SLASH_MOVE" or "SLASH_PLAIN_MOVE")
+        int before = targets.Sum(creature => creature.CurrentHp);
+        await Strike(SlashDamage, hits, animation, sfx: "e_imp_sword_h", effect: "common_hit_01");
+        if (!Creature.IsAlive || RampageStacks >= RampageCap || targets.Sum(creature => creature.CurrentHp) >= before)
         {
-            NextMove.FollowUpState = capped ? _flurryPlain : _flurry;
-        }
-        else if (NextMove.Id is "FLURRY_MOVE" or "FLURRY_PLAIN_MOVE")
-        {
-            NextMove.FollowUpState = capped ? _slashAgainPlain : _slashAgain;
-        }
-    }
-
-    private async Task<int> PushRampage()
-    {
-        RampagePower? rampage = Creature.GetPower<RampagePower>();
-        int stacks = rampage?.Amount ?? 0;
-        if (stacks >= RampageCap)
-        {
-            return stacks;
+            return;
         }
 
-        if (rampage == null)
-        {
-            await ApplyPower<RampagePower>(Creature, 1);
-        }
-        else
-        {
-            await PowerCmd.ModifyAmount(new ThrowingPlayerChoiceContext(), rampage, 1, Creature, null, false);
-        }
-
+        await ApplyPower<RampagePower>(Creature, 1);
         await ApplyStrength(1);
-        return stacks + 1;
     }
 
     private async Task Rest(IReadOnlyList<Creature> targets)
@@ -242,10 +206,6 @@ public sealed class Abandoned : SolitaireMonster
 
         PlayCast();
         await GainBlock(16);
-        if (_rest != null)
-        {
-            _rest.FollowUpState = RampageStacks >= RampageCap ? _slashPlain : _slash;
-        }
     }
 
     public override CreatureAnimator GenerateAnimator(MegaSprite controller)
@@ -254,6 +214,7 @@ public sealed class Abandoned : SolitaireMonster
         CreatureAnimator animator = new(idle, controller);
         animator.AddAnyState("Idle", idle);
         animator.AddAnyState("Attack", new AnimState("Attack_1", false) { NextState = idle });
+        AddClip(animator, idle, "Flurry", "Attack_2");
         animator.AddAnyState("Dead", new AnimState("Die", false));
         return animator;
     }
