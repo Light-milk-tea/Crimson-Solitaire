@@ -4,5 +4,19 @@
   "CRIMSON_SOLITAIRE_RELIC_LEFT_MIGRATORY_EYE.title": "Left Eye of the Migratory Bird",
   "CRIMSON_SOLITAIRE_RELIC_LEFT_MIGRATORY_EYE.description": "Block you gain is increased by 15%. Attack damage you deal is reduced by 5%.",
   "CRIMSON_SOLITAIRE_RELIC_BROKEN_DOLL.title": "Broken Doll",
-  "CRIMSON_SOLITAIRE_RELIC_BROKEN_DOLL.description": "The boss of the Blood Moon gallery becomes the Sad Lock."
+  "CRIMSON_SOLITAIRE_RELIC_BROKEN_DOLL.description": "Gain 8 Max HP. It no longer changes the Blood Moon boss.",
+  "CRIMSON_SOLITAIRE_RELIC_DANCE_OF_THE_CONDEMNED.title": "Dance of the Condemned",
+  "CRIMSON_SOLITAIRE_RELIC_DANCE_OF_THE_CONDEMNED.description": "You heard what the prisoners were writing. Another page may turn up in the Blood Moon gallery.",
+  "CRIMSON_SOLITAIRE_RELIC_FIRST_PAGE.title": "First Page",
+  "CRIMSON_SOLITAIRE_RELIC_FIRST_PAGE.description": "After the Blood Moon gallery, enter the Hall of Thirst. Its boss is the Playwright.",
+  "CRIMSON_SOLITAIRE_RELIC_BLANK_WILL.title": "Blank Will",
+  "CRIMSON_SOLITAIRE_RELIC_BLANK_WILL.description": "The Sad Lock can no longer heal itself.",
+  "CRIMSON_SOLITAIRE_RELIC_KAND_FLOWER.title": "Flowers of Kand",
+  "CRIMSON_SOLITAIRE_RELIC_KAND_FLOWER.description": "Heal 3 HP at the start of each turn.",
+  "CRIMSON_SOLITAIRE_RELIC_FRIENDSHIP_PROOF.title": "Proof of Friendship",
+  "CRIMSON_SOLITAIRE_RELIC_FRIENDSHIP_PROOF.description": "Gain 15 Gold after winning a combat.",
+  "CRIMSON_SOLITAIRE_RELIC_EPIPHANY.title": "Epiphany",
+  "CRIMSON_SOLITAIRE_RELIC_EPIPHANY.description": "Move damage you deal is increased by 5%. Block you gain is increased by 5%.",
+  "CRIMSON_SOLITAIRE_RELIC_BEAUTY_AND_UGLINESS.title": "Beauty and Ugliness",
+  "CRIMSON_SOLITAIRE_RELIC_BEAUTY_AND_UGLINESS.description": "The first time you would die, gain 10 Max HP and heal 30% of your Max HP."
 }
