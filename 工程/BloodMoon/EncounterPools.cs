@@ -1,3 +1,4 @@
+using CrimsonSolitaire.Monsters;
 using CrimsonSolitaire.BloodMoon.Monsters;
 using CrimsonSolitaire.Homeland.Monsters;
 using CrimsonSolitaire.SunsetCourt.Monsters;
@@ -8,7 +9,8 @@ using MegaCrit.Sts2.Core.Rooms;
 
 namespace CrimsonSolitaire.BloodMoon.Encounters;
 
-public sealed class ShadePairWeak : BloodMoonEncounter
+// 两名哨兵各有各的警报，先吃透一个，再碰另一个。
+public sealed class SentryPairWeak : BloodMoonEncounter
 {
     public override RoomType RoomType => RoomType.Monster;
 
@@ -16,7 +18,7 @@ public sealed class ShadePairWeak : BloodMoonEncounter
 
     public override IEnumerable<EncounterTag> Tags => [EncounterTag.Crawler];
 
-    protected override IReadOnlyList<MonsterModel> Lineup => [M<OminousShade>(), M<OminousShade>()];
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<SarkazSentry>(), M<SarkazSentry>()];
 }
 
 public sealed class CasterWeak : BloodMoonEncounter
@@ -59,14 +61,51 @@ public sealed class SarkazPairNormal : BloodMoonEncounter
     protected override IReadOnlyList<MonsterModel> Lineup => [M<SarkazWarrior>(), M<SarkazCaster>()];
 }
 
-public sealed class WarriorPairNormal : BloodMoonEncounter
+public sealed class GreatswordSoloNormal : BloodMoonEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Burrower];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<SarkazGreatsword>()];
+}
+
+public sealed class RitualVigilNormal : BloodMoonEncounter
 {
     public override RoomType RoomType => RoomType.Monster;
 
     public override IEnumerable<EncounterTag> Tags => [EncounterTag.Knights];
 
-    protected override IReadOnlyList<MonsterModel> Lineup => [M<SarkazWarrior>(), M<SarkazWarrior>()];
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<SarkazGrudge>(), M<SarkazHexblade>()];
 }
+
+public sealed class AvengerPairNormal : BloodMoonEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Thieves];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<Avenger>(), M<Avenger>()];
+}
+
+public sealed class LancerSoloNormal : BloodMoonEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Chomper];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<SarkazLancer>()];
+}
+
+public sealed class CenturionBandNormal : BloodMoonEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Scrolls];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<SarkazCenturion>(), M<Avenger>()];
+}
+
 
 public sealed class AssemblyElite : BloodMoonEncounter
 {
@@ -77,20 +116,31 @@ public sealed class AssemblyElite : BloodMoonEncounter
     protected override IReadOnlyList<MonsterModel> Lineup => [M<TheaterAssembly>()];
 }
 
-public sealed class LeaderGhostElite : BloodMoonEncounter
-{
-    public override RoomType RoomType => RoomType.Elite;
 
-    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Crawler];
-
-    protected override IReadOnlyList<MonsterModel> Lineup => [M<GhostLeader>(), M<Ghost>()];
-}
-
-public sealed class ObservationEvent : BloodMoonEncounter
+public sealed class ObservationEvent : BloodMoonEncounter, CrimsonSolitaire.Acts.IEventOnlyEncounter
 {
     public override RoomType RoomType => RoomType.Monster;
 
     public override IEnumerable<EncounterTag> Tags => [EncounterTag.None];
 
     protected override IReadOnlyList<MonsterModel> Lineup => [M<GhostLeader>()];
+}
+
+public sealed class SmasherElite : BloodMoonEncounter
+{
+    public override RoomType RoomType => RoomType.Elite;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Nibbit];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<Smasher>()];
+}
+
+// 冬灵血巫大师，原作「再启新篇」里的随从。
+public sealed class ShamanPairNormal : BloodMoonEncounter
+{
+    public override RoomType RoomType => RoomType.Monster;
+
+    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Seapunk];
+
+    protected override IReadOnlyList<MonsterModel> Lineup => [M<WinterwispShaman>(), M<WinterwispShaman>()];
 }

@@ -1,3 +1,4 @@
+using MegaCrit.Sts2.Core.Models.Dread;
 using CrimsonSolitaire.Acts;
 using CrimsonSolitaire.BloodMoon.Monsters;
 using CrimsonSolitaire.Homeland.Monsters;
@@ -13,6 +14,8 @@ namespace CrimsonSolitaire.BloodMoon.Encounters;
 
 public abstract class BloodMoonEncounter : ModEncounterTemplate
 {
+    public override bool IsValidForAct(ActModel act) => this is not CrimsonSolitaire.Acts.IEventOnlyEncounter;
+
     protected static MonsterModel M<T>() where T : MonsterModel => ModelDb.Monster<T>();
 
     protected abstract IReadOnlyList<MonsterModel> Lineup { get; }
@@ -40,6 +43,8 @@ public sealed class LucienBoss : BloodMoonEncounter
 {
     public override RoomType RoomType => RoomType.Boss;
 
+    public override DominionModel GetDominion() => ModelDb.Dominion<CrimsonSolitaireLucienDominion>();
+
     protected override bool UseActCombatBackground => false;
 
     public override EncounterAssetProfile AssetProfile => CrimsonSolitaire.Acts.StageArt.BossRoom(
@@ -60,6 +65,8 @@ public sealed class SadLockBoss : BloodMoonEncounter
 {
     public override RoomType RoomType => RoomType.Boss;
 
+    public override DominionModel GetDominion() => ModelDb.Dominion<CrimsonSolitaireSadLockDominion>();
+
     protected override bool UseActCombatBackground => false;
 
     public override EncounterAssetProfile AssetProfile => CrimsonSolitaire.Acts.StageArt.BossRoom(
@@ -74,85 +81,11 @@ public sealed class SadLockBoss : BloodMoonEncounter
     protected override IReadOnlyList<MonsterModel> Lineup => [M<SadLock>()];
 }
 
-public sealed class RitualNightNormal : BloodMoonEncounter
-{
-    public override RoomType RoomType => RoomType.Monster;
 
-    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Knights];
 
-    protected override IReadOnlyList<MonsterModel> Lineup => [M<SarkazWarrior>(), M<SarkazCaster>()];
-}
 
-public sealed class BoneColdNormal : BloodMoonEncounter
-{
-    public override RoomType RoomType => RoomType.Monster;
 
-    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Workers];
 
-    protected override IReadOnlyList<MonsterModel> Lineup => [M<YetiOperative>(), M<IceSlug>(), M<YetiCaster>()];
-}
 
-public sealed class FrostMirageElite : BloodMoonEncounter
-{
-    public override RoomType RoomType => RoomType.Elite;
 
-    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Nibbit];
 
-    protected override IReadOnlyList<MonsterModel> Lineup => [M<IllusoryDrone>(), M<Frostfang>()];
-}
-
-public sealed class TroupeBoxNormal : BloodMoonEncounter
-{
-    public override RoomType RoomType => RoomType.Monster;
-
-    public override IEnumerable<EncounterTag> Tags => [EncounterTag.None];
-
-    protected override IReadOnlyList<MonsterModel> Lineup => [M<LittleSurprise>(), M<LittleSurprise>()];
-}
-
-public sealed class GalleryElite : BloodMoonEncounter
-{
-    public override RoomType RoomType => RoomType.Monster;
-
-    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Knights];
-
-    protected override IReadOnlyList<MonsterModel> Lineup => [M<LaughingAudience>(), M<CrimsonSinger>()];
-}
-
-public sealed class PropHaulElite : BloodMoonEncounter
-{
-    public override RoomType RoomType => RoomType.Elite;
-
-    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Workers];
-
-    protected override IReadOnlyList<MonsterModel> Lineup => [M<TheaterAssembly>()];
-}
-
-public sealed class TrioNormal : BloodMoonEncounter
-{
-    public override RoomType RoomType => RoomType.Monster;
-
-    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Jaxfruit];
-
-    protected override IReadOnlyList<MonsterModel> Lineup => [M<LaughingAudience>(), M<CrimsonSinger>(), M<LittleSurprise>()];
-}
-
-public sealed class HallNormal : BloodMoonEncounter
-{
-    public override RoomType RoomType => RoomType.Monster;
-
-    public override bool IsWeak => true;
-
-    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Thieves];
-
-    protected override IReadOnlyList<MonsterModel> Lineup => [M<Ghost>(), M<Ghost>(), M<Ghost>()];
-}
-
-public sealed class EncoreElite : BloodMoonEncounter
-{
-    public override RoomType RoomType => RoomType.Elite;
-
-    public override IEnumerable<EncounterTag> Tags => [EncounterTag.Knights];
-
-    protected override IReadOnlyList<MonsterModel> Lineup => [M<LaughingAudience>(), M<LaughingAudience>(), M<CrimsonSinger>()];
-}

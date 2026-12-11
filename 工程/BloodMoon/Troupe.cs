@@ -11,6 +11,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
@@ -23,19 +24,23 @@ public sealed class LaughingAudience : SolitaireMonster
 {
     public override string SceneName => "laughing_audience";
 
-    public override int MinInitialHp => Tough(ByAct(44, 52, 78), ByAct(40, 48, 72));
+    public override int MinInitialHp => Tough(ByAct(44, 116, 90), ByAct(40, 108, 84));
 
     public override int MaxInitialHp => MinInitialHp;
 
-    private int SlashDamage => Deadly(ByAct(8, 9, 12), ByAct(7, 8, 11));
+    private int SlashDamage => Deadly(ByAct(8, 18, 16), ByAct(7, 16, 14));
+
+    private int PeltDamage => Deadly(ByAct(4, 9, 9), ByAct(3, 8, 8));
 
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
         MoveState slash = new("SLASH_MOVE", _ => Hit(SlashDamage, 1, true), new SingleAttackIntent(SlashDamage), new DebuffIntent(false));
         MoveState encore = new("ENCORE_MOVE", Encore, new DefendIntent(), new DebuffIntent(false));
         slash.FollowUpState = encore;
-        encore.FollowUpState = slash;
-        return Chain(slash, encore);
+        MoveState pelt = new("PELT_MOVE", _ => Hit(PeltDamage, 2, false), new MultiAttackIntent(PeltDamage, 2));
+        encore.FollowUpState = pelt;
+        pelt.FollowUpState = slash;
+        return Chain(slash, encore, pelt);
     }
 
     private async Task Encore(IReadOnlyList<Creature> targets)
@@ -43,7 +48,7 @@ public sealed class LaughingAudience : SolitaireMonster
         PlayCast();
         await GainBlock(8);
         await GiveBlock(OtherAllies(), 6);
-        foreach (Creature foe in CombatState.GetOpponentsOf(Creature).Where(creature => creature.IsAlive))
+        foreach (Creature foe in CombatState.PlayerCreatures.Where(creature => creature.IsAlive))
         {
             await NeuralInjuryPower.Inflict(foe, Creature);
         }
@@ -57,107 +62,99 @@ public sealed class LaughingAudience : SolitaireMonster
             return;
         }
 
-        foreach (Creature foe in CombatState.GetOpponentsOf(Creature).Where(creature => creature.IsAlive))
+        foreach (Creature foe in CombatState.PlayerCreatures.Where(creature => creature.IsAlive))
         {
             await NeuralInjuryPower.Inflict(foe, Creature);
         }
     }
 }
 
+// 绯红歌伶：挨打次数攒够了，全场就给她喝彩，她立刻返场。多段攻击打得越欢，返场来得越快。
 public sealed class CrimsonSinger : SolitaireMonster
 {
-    private MoveState? _song;
+    private const int Crowd = 6;
 
-    private MoveState? _refrain;
+    private const int EncoreAria = 2;
 
     private MoveState? _encore;
 
     public override string SceneName => "crimson_singer";
 
-    public override int MinInitialHp => Tough(146, 132);
+    public override int MinInitialHp => Tough(68, 62);
 
     public override int MaxInitialHp => MinInitialHp;
 
-    private int SongDamage => Deadly(13, 11);
+    private int SongDamage => Deadly(11, 10);
 
-    private int EncoreDamage => Deadly(8, 7);
+    private int EncoreDamage => Deadly(4, 3);
+
+    private int TrillDamage => Deadly(4, 3);
 
     public override async Task AfterAddedToRoom()
     {
         await base.AfterAddedToRoom();
-        await ApplyPower<ApplausePower>(Creature, 0);
+        await ApplyPower<ApplausePower>(Creature, Crowd);
     }
 
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
         MoveState song = new("SONG_MOVE", Sing, new SingleAttackIntent(SongDamage));
         MoveState refrain = new("REFRAIN_MOVE", Refrain, new DefendIntent(), new DebuffIntent(false));
-        MoveState encore = new("ENCORE_MOVE", Encore, new RepeatingAttackIntent(() => EncoreDamage + 3, () => 2), new DebuffIntent(false));
+        MoveState trill = new("TRILL_MOVE", Trill, new MultiAttackIntent(TrillDamage, 3), new DebuffIntent(false));
+        MoveState encore = new("ENCORE_MOVE", Encore, new RepeatingAttackIntent(() => EncoreDamage + EncoreAria, () => 3), new DebuffIntent(false))
+        {
+            MustPerformOnceBeforeTransitioning = true
+        };
         song.FollowUpState = refrain;
-        refrain.FollowUpState = song;
+        refrain.FollowUpState = trill;
+        trill.FollowUpState = song;
         encore.FollowUpState = refrain;
-        _song = song;
-        _refrain = refrain;
         _encore = encore;
-        return Chain(song, refrain, encore);
+        return Chain(song, refrain, trill, encore);
     }
 
-    private async Task Sing(IReadOnlyList<Creature> targets)
+    private Task Sing(IReadOnlyList<Creature> targets) =>
+        Strike(SongDamage, sfx: "e_atk_magic_n", effect: "common_magic_hit_01_m");
+
+    // 颤音：声音贴着耳朵连着来，听完手上没劲。
+    private async Task Trill(IReadOnlyList<Creature> targets)
     {
-        await Strike(SongDamage, sfx: "e_atk_magic_n", effect: "common_magic_hit_01_m");
-        await PushApplause();
+        await Strike(TrillDamage, 3, sfx: "e_atk_magic_n", effect: "common_magic_hit_01_m");
+        foreach (Creature foe in targets.Where(creature => creature.IsAlive))
+        {
+            await ApplyPower<WeakPower>(foe, 1);
+        }
     }
 
     private async Task Refrain(IReadOnlyList<Creature> targets)
     {
         PlayCast();
-        await GainBlock(12);
-        foreach (Creature foe in CombatState.GetOpponentsOf(Creature).Where(creature => creature.IsAlive))
+        await GainBlock(6);
+        foreach (Creature foe in CombatState.PlayerCreatures.Where(creature => creature.IsAlive))
         {
             await NeuralInjuryPower.Inflict(foe, Creature);
         }
-
-        await PushApplause();
     }
 
     private async Task Encore(IReadOnlyList<Creature> targets)
     {
-        await ApplyPower<AriaPower>(Creature, 3);
-        await Strike(EncoreDamage, 2, sfx: "e_atk_magic_n", effect: "common_magic_hit_01_m");
-        ApplausePower? applause = Creature.GetPower<ApplausePower>();
-        if (applause != null && applause.Amount > 0)
-        {
-            await PowerCmd.ModifyAmount(new ThrowingPlayerChoiceContext(), applause, -applause.Amount, Creature, null, false);
-        }
-
-        if (_song != null && _refrain != null)
-        {
-            _song.FollowUpState = _refrain;
-            _refrain.FollowUpState = _song;
-        }
-
-        foreach (Creature foe in CombatState.GetOpponentsOf(Creature).Where(creature => creature.IsAlive))
+        await ApplyPower<AriaPower>(Creature, EncoreAria);
+        await Strike(EncoreDamage, 3, sfx: "e_atk_magic_n", effect: "common_magic_hit_01_m");
+        await ApplyStrength(1);
+        foreach (Creature foe in CombatState.PlayerCreatures.Where(creature => creature.IsAlive))
         {
             await NeuralInjuryPower.Inflict(foe, Creature);
         }
+
+        await ApplyPower<ApplausePower>(Creature, Crowd);
     }
 
-    private async Task PushApplause()
+    // 喝彩数到头，当场改成返场。
+    internal void TakeABow()
     {
-        await ApplyPower<ApplausePower>(Creature, 1);
-        if ((Creature.GetPower<ApplausePower>()?.Amount ?? 0) < 3 || _encore == null)
+        if (Creature.IsAlive && !IsPerformingMove && _encore != null)
         {
-            return;
-        }
-
-        if (_song != null)
-        {
-            _song.FollowUpState = _encore;
-        }
-
-        if (_refrain != null)
-        {
-            _refrain.FollowUpState = _encore;
+            SetMoveImmediate(_encore, true);
         }
     }
 }
@@ -166,16 +163,18 @@ public sealed class TheaterAssembly : SolitaireMonster
 {
     public override string SceneName => "theater_assembly";
 
-    public override int MinInitialHp => Tough(148, 136);
+    public override int MinInitialHp => Tough(330, 310);
 
     public override int MaxInitialHp => MinInitialHp;
 
-    private int HaulDamage => Deadly(13, 12);
+    private int HaulDamage => Deadly(23, 21);
+
+    private int SpillDamage => Deadly(10, 9);
 
     private int ShownSlam()
     {
         int stacks = IsMutable ? Math.Min(3, Creature.GetPower<HaulPower>()?.Amount ?? 0) : 0;
-        return HaulDamage + stacks * 6;
+        return HaulDamage + stacks * HaulPower.Weight;
     }
 
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
@@ -185,8 +184,10 @@ public sealed class TheaterAssembly : SolitaireMonster
         MoveState slam = new("SLAM_MOVE", Slam, new SingleAttackIntent(() => ShownSlam()));
         haul.FollowUpState = load;
         load.FollowUpState = slam;
-        slam.FollowUpState = haul;
-        return Chain(haul, load, slam);
+        MoveState spill = new("SPILL_MOVE", Spill, new MultiAttackIntent(SpillDamage, 3), new DebuffIntent(false));
+        slam.FollowUpState = spill;
+        spill.FollowUpState = haul;
+        return Chain(haul, load, slam, spill);
     }
 
     private async Task Carry(bool second)
@@ -212,6 +213,16 @@ public sealed class TheaterAssembly : SolitaireMonster
         }
     }
 
+    // 道具散落一地：三段轻伤，踩上去还会绊脚。
+    private async Task Spill(IReadOnlyList<Creature> targets)
+    {
+        await Strike(SpillDamage, 3, sfx: "e_imp_blunt_n", effect: "common_hit_01");
+        foreach (Creature foe in targets.Where(creature => creature.IsAlive))
+        {
+            await ApplyPower<FrailPower>(foe, 2);
+        }
+    }
+
     private async Task Slam(IReadOnlyList<Creature> targets)
     {
         await Strike(ShownSlam(), sfx: "e_imp_blunt_n", effect: "common_hit_01");
@@ -229,11 +240,11 @@ public sealed class LittleSurprise : SolitaireMonster
 
     public override string SceneName => "little_surprise";
 
-    public override int MinInitialHp => Tough(ByAct(24, 30, 38), ByAct(22, 26, 34));
+    public override int MinInitialHp => Tough(ByAct(24, 32, 38), ByAct(22, 29, 34));
 
     public override int MaxInitialHp => MinInitialHp;
 
-    private int BurstDamage => Deadly(ByAct(8, 10, 13), ByAct(7, 9, 12));
+    private int BurstDamage => Deadly(ByAct(8, 18, 20), ByAct(7, 16, 18));
 
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
@@ -286,7 +297,7 @@ public sealed class LittleSurprise : SolitaireMonster
 
         _detonated = true;
         await Strike(BurstDamage, sfx: "e_imp_grenade_n", effect: "mocock_attack_01_hit");
-        foreach (Creature foe in CombatState.GetOpponentsOf(Creature).Where(creature => creature.IsAlive))
+        foreach (Creature foe in CombatState.PlayerCreatures.Where(creature => creature.IsAlive))
         {
             await NeuralInjuryPower.Inflict(foe, Creature);
         }
@@ -296,20 +307,38 @@ public sealed class LittleSurprise : SolitaireMonster
 public sealed class ApplausePower : ModPowerTemplate
 {
     public override PowerAssetProfile AssetProfile => new(
-        "res://CrimsonSolitaire/dark_age/images/powers/originium_arts_power.png",
-        "res://CrimsonSolitaire/dark_age/images/powers/originium_arts_power.png");
+        "res://CrimsonSolitaire/images/powers/applause_power.png",
+        "res://CrimsonSolitaire/images/powers/applause_power.png");
 
     public override PowerType Type => PowerType.Buff;
 
     public override PowerStackType StackType => PowerStackType.Counter;
 
+    public override async Task AfterDamageReceived(PlayerChoiceContext choiceContext, Creature target, DamageResult result, ValueProp props, Creature? dealer, CardModel? cardSource)
+    {
+        if (target != Owner || Owner.IsDead || result.UnblockedDamage <= 0 || cardSource?.Type != CardType.Attack)
+        {
+            return;
+        }
+
+        Flash();
+        if (Amount > 1)
+        {
+            await PowerCmd.ModifyAmount(choiceContext, this, -1, Owner, null, false);
+            return;
+        }
+
+        CrimsonSinger? singer = Owner.Monster as CrimsonSinger;
+        await PowerCmd.Remove(this);
+        singer?.TakeABow();
+    }
 }
 
 public sealed class AriaPower : ModPowerTemplate
 {
     public override PowerAssetProfile AssetProfile => new(
-        "res://CrimsonSolitaire/dark_age/images/powers/originium_arts_power.png",
-        "res://CrimsonSolitaire/dark_age/images/powers/originium_arts_power.png");
+        "res://CrimsonSolitaire/images/powers/aria_power.png",
+        "res://CrimsonSolitaire/images/powers/aria_power.png");
 
     public override PowerType Type => PowerType.Buff;
 
@@ -338,11 +367,65 @@ public sealed class AriaPower : ModPowerTemplate
 
 public sealed class HaulPower : ModPowerTemplate
 {
-    public const int Threshold = 10;
+    // 每件道具让砸台重这么多；一回合里每打掉这么多血，它就掉一件。
+    public const int Weight = 11;
+
+    public const int Grip = 30;
+
+    private sealed class Data
+    {
+        public int Lost;
+    }
+
+    protected override object InitInternalData() => new Data();
+
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("Remaining", Grip)];
+
+    private void ShowRemaining()
+    {
+        DynamicVars["Remaining"].BaseValue = Grip - GetInternalData<Data>().Lost;
+    }
+
+    public override Task BeforeSideTurnStart(PlayerChoiceContext choiceContext, CombatSide side, IReadOnlyList<Creature> participants, ICombatState combatState)
+    {
+        if (side == CombatSide.Player)
+        {
+            GetInternalData<Data>().Lost = 0;
+            ShowRemaining();
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public override async Task AfterDamageReceived(PlayerChoiceContext choiceContext, Creature target, DamageResult result, ValueProp props, Creature? dealer, CardModel? cardSource)
+    {
+        if (target != Owner || Owner.IsDead || result.UnblockedDamage <= 0)
+        {
+            return;
+        }
+
+        Data data = GetInternalData<Data>();
+        data.Lost += result.UnblockedDamage;
+        int dropped = Math.Min(Amount, data.Lost / Grip);
+        data.Lost %= Grip;
+        ShowRemaining();
+        if (dropped <= 0)
+        {
+            return;
+        }
+
+        Flash();
+        SolitaireMonster? carrier = Owner.Monster as SolitaireMonster;
+        await PowerCmd.ModifyAmount(choiceContext, this, -dropped, Owner, null, false);
+        if (carrier != null)
+        {
+            await carrier.RefreshIntent();
+        }
+    }
 
     public override PowerAssetProfile AssetProfile => new(
-        "res://CrimsonSolitaire/roaring_flare/images/powers/armor_tear_power.png",
-        "res://CrimsonSolitaire/roaring_flare/images/powers/armor_tear_power.png");
+        "res://CrimsonSolitaire/images/powers/haul_power.png",
+        "res://CrimsonSolitaire/images/powers/haul_power.png");
 
     public override PowerType Type => PowerType.Buff;
 
@@ -352,8 +435,8 @@ public sealed class HaulPower : ModPowerTemplate
 public sealed class FusePower : ModPowerTemplate
 {
     public override PowerAssetProfile AssetProfile => new(
-        "res://CrimsonSolitaire/dark_age/images/powers/originium_arts_power.png",
-        "res://CrimsonSolitaire/dark_age/images/powers/originium_arts_power.png");
+        "res://CrimsonSolitaire/images/powers/fuse_power.png",
+        "res://CrimsonSolitaire/images/powers/fuse_power.png");
 
     public override PowerType Type => PowerType.Buff;
 
