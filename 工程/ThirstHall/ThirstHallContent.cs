@@ -8,7 +8,7 @@ internal static class ThirstHallContent
 {
     internal static readonly Type[] EncounterTypes =
     [
-        typeof(SingerSoloNormal),
+        typeof(UrsusHungerElite),
         typeof(PlaywrightBoss)
     ];
 
@@ -23,5 +23,11 @@ internal static class ThirstHallContent
 
     internal static void Install(Harmony harmony)
     {
+        harmony.Patch(
+            AccessTools.Method(typeof(MegaCrit.Sts2.Core.Saves.Managers.ProgressSaveManager), "ObtainCharUnlockEpoch"),
+            new HarmonyMethod(typeof(ThirstHallContent), nameof(OnlyVanillaActs)));
     }
+
+    // 角色解锁只看前三幕，原版遇到第四幕会往日志里报错。
+    private static bool OnlyVanillaActs(int act) => act < 3;
 }

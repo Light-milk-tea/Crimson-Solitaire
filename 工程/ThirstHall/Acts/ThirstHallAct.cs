@@ -21,7 +21,7 @@ public sealed class ThirstHallAct : CrimsonSolitaire.Acts.SolitaireActTemplate<G
     public override Color MapBgColor => CrimsonSolitaire.Acts.StageArt.ChernobogMap;
 
     // 地图是 SecretHallMap，不走标准生成。房间数设成 0，普通遭遇的填充循环不会跑。
-    // 精英循环仍会固定抽 15 场，歌伶是这一幕唯一的精英。
+    // 精英循环仍会固定抽 15 场，乌萨斯的渴求是这一幕唯一的精英。
     protected override int NumberOfWeakEncounters => 0;
 
     protected override int BaseNumberOfRooms => 0;

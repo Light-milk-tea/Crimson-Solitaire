@@ -8,9 +8,9 @@ public sealed class DanceOfTheCondemned : ModRelicTemplate
     public override RelicRarity Rarity => RelicRarity.Event;
 
     public override RelicAssetProfile AssetProfile => new(
-        "res://CrimsonSolitaire/images/relics/broken_doll.png",
-        "res://CrimsonSolitaire/images/relics/broken_doll_outline.png",
-        "res://CrimsonSolitaire/images/relics/broken_doll.png");
+        "res://CrimsonSolitaire/images/relics/dance_of_the_condemned.png",
+        "res://CrimsonSolitaire/images/relics/dance_of_the_condemned_outline.png",
+        "res://CrimsonSolitaire/images/relics/dance_of_the_condemned.png");
 }
 
 public sealed class FirstPage : ModRelicTemplate
@@ -18,7 +18,7 @@ public sealed class FirstPage : ModRelicTemplate
     public override RelicRarity Rarity => RelicRarity.Event;
 
     public override RelicAssetProfile AssetProfile => new(
-        "res://CrimsonSolitaire/images/relics/broken_doll.png",
-        "res://CrimsonSolitaire/images/relics/broken_doll_outline.png",
-        "res://CrimsonSolitaire/images/relics/broken_doll.png");
+        "res://CrimsonSolitaire/images/relics/first_page.png",
+        "res://CrimsonSolitaire/images/relics/first_page_outline.png",
+        "res://CrimsonSolitaire/images/relics/first_page.png");
 }

@@ -1,10 +1,13 @@
+using MegaCrit.Sts2.Core.Entities.Powers;
 using CrimsonSolitaire.Audio;
 using CrimsonSolitaire.Monsters;
+using CrimsonSolitaire.SunsetCourt.Cards;
 using CrimsonSolitaire.SunsetCourt.Powers;
 using MegaCrit.Sts2.Core.Animation;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
@@ -15,23 +18,38 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace CrimsonSolitaire.BloodMoon.Monsters;
 
+// 剧团喉舌：有助手替它念台词时很难打动。打倒助手会反噬它自己，还能换来一两个回合的空当。
 public sealed class Mouthpiece : SolitaireMonster
 {
-    private const int AssistantChip = 30;
+    private const int Backlash = 25;
+
+    private const int MaxAssistants = 2;
 
     private MoveState? _callSummon;
 
     private MoveState? _callHold;
 
+    private MoveState? _recite;
+
+    private MoveState? _cut;
+
     private MoveState? _lash;
+
+    private MoveState? _tear;
+
+    private bool _torn;
 
     public override string SceneName => "mouthpiece";
 
-    public override int MinInitialHp => Tough(230, 210);
+    public override int MinInitialHp => Tough(480, 450) + Dread(40);
 
     public override int MaxInitialHp => MinInitialHp;
 
-    private int CutDamage => Deadly(10, 9);
+    private int CutDamage => Deadly(41, 32);
+
+    private int LashDamage => Deadly(35, 28);
+
+    private int ReciteDamage => Deadly(16, 13);
 
     public override async Task AfterAddedToRoom()
     {
@@ -45,82 +63,108 @@ public sealed class Mouthpiece : SolitaireMonster
         {
             MustPerformOnceBeforeTransitioning = true
         };
-        MoveState hold = new("CALL_HOLD_MOVE", Call, new DefendIntent());
+        MoveState hold = new("CALL_HOLD_MOVE", Call, new DefendIntent(), new BuffIntent());
         MoveState cut = new("CUT_MOVE", _ => Strike(CutDamage, sfx: "e_imp_magic_m", effect: "common_magic_hit_01_m"), new SingleAttackIntent(CutDamage));
-        MoveState lash = new("LASH_MOVE", Lash, new SingleAttackIntent(CutDamage + 3), new DebuffIntent(false));
+        MoveState lash = new("LASH_MOVE", Lash, new SingleAttackIntent(LashDamage), new DebuffIntent(false));
+        MoveState recite = new("RECITE_MOVE", Recite, new MultiAttackIntent(ReciteDamage, 3));
         call.FollowUpState = cut;
         hold.FollowUpState = cut;
         cut.FollowUpState = lash;
-        lash.FollowUpState = hold;
+        lash.FollowUpState = recite;
+        recite.FollowUpState = hold;
+        // 半血后撕掉剧本：助手退场，减伤没了，他自己上，不再停下来报幕。
+        MoveState tear = new("TEAR_MOVE", Tear, new DefendIntent(), new BuffIntent());
+        tear.FollowUpState = cut;
+        _cut = cut;
+        _lash = lash;
+        _tear = tear;
         _callSummon = call;
         _callHold = hold;
-        _lash = lash;
-        return Chain(cut, lash, call, hold);
+        _recite = recite;
+        return Chain(cut, lash, recite, call, hold, tear);
+    }
+
+    private async Task Tear(IReadOnlyList<Creature> targets)
+    {
+        _torn = true;
+        SolitaireSfx.Play("e_skill_buff");
+        await CreatureCmd.TriggerAnim(Creature, "Skill", 0.4f);
+        foreach (Creature assistant in OtherAllies().Where(creature => creature.Monster is Announcer))
+        {
+            await CreatureCmd.Kill(assistant);
+        }
+
+        if (Creature.GetPower<ScriptWardPower>() is { } script)
+        {
+            await PowerCmd.Remove(script);
+        }
+
+        await GainBlock(20);
+        await ApplyStrength(2);
     }
 
     private int LivingAssistants =>
         CombatState?.GetTeammatesOf(Creature).Count(creature => creature.IsAlive && creature.Monster is Announcer) ?? 0;
 
-    private void PointNextCall()
-    {
-        if (_lash == null || _callSummon == null || _callHold == null)
-        {
-            return;
-        }
-
-        _lash.FollowUpState = LivingAssistants < 2 ? _callSummon : _callHold;
-    }
-
     private async Task Lash(IReadOnlyList<Creature> targets)
     {
-        await Strike(CutDamage + 3, sfx: "e_imp_magic_m", effect: "common_magic_hit_01_m");
+        await Strike(LashDamage, sfx: "e_imp_magic_m", effect: "common_magic_hit_01_m");
         foreach (Creature foe in targets.Where(creature => creature.IsAlive))
         {
             await ApplyPower<WeakPower>(foe, 1);
         }
 
-        PointNextCall();
+        if (_lash != null)
+        {
+            _lash.FollowUpState = Wounded && !_torn ? _tear : _recite;
+        }
     }
 
+    private async Task Recite(IReadOnlyList<Creature> targets)
+    {
+        await Strike(ReciteDamage, 3, sfx: "e_imp_magic_m", effect: "common_magic_hit_01_m");
+        if (_recite != null)
+        {
+            _recite.FollowUpState = _torn ? _cut
+                : Wounded ? _tear
+                : LivingAssistants < MaxAssistants ? _callSummon : _callHold;
+        }
+    }
+
+    // 缺助手就补一名；人齐就鼓劲。
     private async Task Call(IReadOnlyList<Creature> targets)
     {
         SolitaireSfx.Play("e_skill_buff");
         await CreatureCmd.TriggerAnim(Creature, "Skill", 0.4f);
-        await GainBlock(12);
-        await TopUpAssistants();
+        await GainBlock(14);
+        if (!CanSummon || LivingAssistants >= MaxAssistants)
+        {
+            await ApplyStrength(2);
+            return;
+        }
+
+        MonsterModel monster = ModelDb.Monster<Announcer>().ToMutable();
+        if (monster is Announcer announcer)
+        {
+            announcer.OpeningOffset = LivingAssistants;
+        }
+
+        Creature summoned = CombatState.CreateCreature(monster, CombatSide.Enemy, null);
+        await CreatureCmd.Add(summoned);
+        summoned.PrepareForNextTurn(CombatState.Players.Select(player => player.Creature), true);
     }
 
-    private async Task TopUpAssistants()
+    public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, CardModel? source, bool wasRemovalPrevented, float deathAnimLength)
     {
-        if (CombatState == null)
+        await base.AfterDeath(choiceContext, creature, source, wasRemovalPrevented, deathAnimLength);
+        if (wasRemovalPrevented || creature.Monster is not Announcer || Creature.IsDead || _torn)
         {
             return;
         }
 
-        int living = CombatState.GetTeammatesOf(Creature).Count(creature => creature.IsAlive && creature.Monster is Announcer);
-        for (int i = living; i < 2; i++)
-        {
-            MonsterModel monster = ModelDb.Monster<Announcer>().ToMutable();
-            if (monster is Announcer announcer)
-            {
-                announcer.OpeningOffset = i;
-            }
-
-            Creature summoned = CombatState.CreateCreature(monster, CombatSide.Enemy, null);
-            await CreatureCmd.Add(summoned);
-            summoned.PrepareForNextTurn(CombatState.Players.Select(player => player.Creature), true);
-        }
-    }
-
-    internal async Task ChipFromAssistant(Creature assistant)
-    {
-        if (!IsMutable || Creature.IsDead)
-        {
-            return;
-        }
-
-        await CreatureCmd.Damage(new ThrowingPlayerChoiceContext(), [Creature], AssistantChip, ValueProp.Move | ValueProp.Unblockable, assistant);
-        if (!IsPerformingMove && _callSummon != null && NextMove.Id == "CALL_HOLD_MOVE")
+        // 来源已经死亡的伤害会被游戏吞掉，所以不写来源；Unpowered 让剧本也挡不住。
+        await CreatureCmd.Damage(choiceContext, Creature, Backlash, ValueProp.Unblockable | ValueProp.Unpowered, null, null);
+        if (Creature.IsAlive && !IsPerformingMove && _callSummon != null && NextMove.Id == "CALL_HOLD_MOVE")
         {
             SetMoveImmediate(_callSummon, true);
         }
@@ -147,7 +191,7 @@ public sealed class Announcer : SolitaireMonster
     public override async Task AfterAddedToRoom()
     {
         await base.AfterAddedToRoom();
-        await ApplyPower<SpotlightPower>(Creature, 1);
+        await ApplyPower<SpotlightPower>(Creature, 3);
     }
 
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
@@ -162,139 +206,195 @@ public sealed class Announcer : SolitaireMonster
     private async Task Hush(IReadOnlyList<Creature> targets)
     {
         PlayCast();
-        await GainBlock(8);
+        await GainBlock(6);
         foreach (Creature foe in targets.Where(creature => creature.IsAlive))
         {
-            await ApplyPower<WeakPower>(foe, 1);
+            await ApplyPower<FrailPower>(foe, 1);
         }
     }
 
-    public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, CardModel? source, bool wasRemovalPrevented, float deathAnimLength)
-    {
-        if (creature == Creature && !wasRemovalPrevented && CombatState != null)
-        {
-            Creature? host = CombatState.GetTeammatesOf(Creature).FirstOrDefault(ally => ally.IsAlive && ally.Monster is Mouthpiece);
-            if (host?.Monster is Mouthpiece mouthpiece)
-            {
-                await mouthpiece.ChipFromAssistant(Creature);
-            }
-        }
-
-        await base.AfterDeath(choiceContext, creature, source, wasRemovalPrevented, deathAnimLength);
-    }
+    // 它本来是舞台装置，骨骼里没有攻击动作，催场时就是重新启动一遍。
+    public override CreatureAnimator GenerateAnimator(MegaSprite controller) => Clips(controller, "Idle", "Start", "Die");
 }
 
+// 剧作家：你在他的剧本里。台词限死你每回合出几张牌，删稿逼你先打哪几张，墨迹扣你的抽牌。
+// 半血后另起一章，台词更短，不再停笔。
 public sealed class Playwright : SolitaireMonster
 {
-    private bool _enraged;
+    private const int LinesFirst = 6;
 
-    private MoveState? _line;
+    private const int LinesLater = 5;
 
-    private MoveState? _page;
+    private bool _rewritten;
 
-    private MoveState? _margin;
+    private MoveState[] _acts = [];
 
-    private MoveState? _quill;
+    private MoveState? _chapter;
 
     public override string SceneName => "playwright";
 
-    public override int MinInitialHp => Tough(252, 230);
+    public override int MinInitialHp => Tough(740, 680) + Dread(50);
 
     public override int MaxInitialHp => MinInitialHp;
 
-    private int LineDamage => Deadly(12, 10);
+    private int LineDamage => Deadly(27, 24);
 
-    private int PageDamage => Deadly(15, 13);
+    private int PageDamage => Deadly(11, 10);
 
-    private int QuillDamage => Deadly(7, 6);
+    private int ClimaxDamage => Deadly(48, 42);
+
+    private int QuillDamage => Deadly(11, 10);
+
+    private int ReviseDamage => Deadly(32, 28);
+
+    public override async Task AfterAddedToRoom()
+    {
+        await base.AfterAddedToRoom();
+        await SetLines(LinesFirst);
+    }
 
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
         MoveState line = new("LINE_MOVE", Line, new SingleAttackIntent(LineDamage), new DebuffIntent(false));
-        MoveState page = new("PAGE_MOVE", Page, new SingleAttackIntent(PageDamage), new DebuffIntent(false));
-        MoveState margin = new("MARGIN_MOVE", Margin, new DefendIntent());
-        MoveState quill = new("QUILL_MOVE", Quill, new MultiAttackIntent(QuillDamage, 3));
-        MoveState revise = new("REVISE_MOVE", Revise, new SingleAttackIntent(PageDamage), new DebuffIntent(false));
-        line.FollowUpState = page;
-        page.FollowUpState = margin;
-        margin.FollowUpState = line;
+        MoveState margin = new("MARGIN_MOVE", Margin, new DefendIntent(), new DebuffIntent(true), new StatusIntent(1));
+        MoveState page = new("PAGE_MOVE", Page, new MultiAttackIntent(PageDamage, 3), new DebuffIntent(false));
+        MoveState climax = new("CLIMAX_MOVE", Climax, new SingleAttackIntent(ClimaxDamage));
+        MoveState chapter = new("NEW_CHAPTER_MOVE", NewChapter, new DefendIntent(), new BuffIntent(), new StatusIntent(2))
+        {
+            MustPerformOnceBeforeTransitioning = true
+        };
+        MoveState quill = new("QUILL_MOVE", Quill, new MultiAttackIntent(QuillDamage, 4));
+        MoveState revise = new("REVISE_MOVE", Revise, new SingleAttackIntent(ReviseDamage), new DebuffIntent(true), new StatusIntent(1));
+        MoveState finale = new("FINALE_MOVE", Climax, new SingleAttackIntent(ClimaxDamage));
+        line.FollowUpState = margin;
+        margin.FollowUpState = page;
+        page.FollowUpState = climax;
+        climax.FollowUpState = line;
+        chapter.FollowUpState = quill;
         quill.FollowUpState = revise;
-        revise.FollowUpState = quill;
-        _line = line;
-        _page = page;
-        _margin = margin;
-        _quill = quill;
-        return Chain(line, page, margin, quill, revise);
+        revise.FollowUpState = finale;
+        finale.FollowUpState = quill;
+        _acts = [line, margin, page, climax];
+        _chapter = chapter;
+        return Chain(line, margin, page, climax, chapter, quill, revise, finale);
     }
 
-    private async Task EnrageIfNeeded()
+    private void TurnPageIfWounded()
     {
-        if (_enraged || Creature.CurrentHp * 2 > Creature.MaxHp || _quill == null)
+        if (_rewritten || !Wounded || _chapter == null)
         {
             return;
         }
 
-        _enraged = true;
-        PlayCast();
-        if (_line != null)
+        foreach (MoveState act in _acts)
         {
-            _line.FollowUpState = _quill;
+            act.FollowUpState = _chapter;
         }
+    }
 
-        if (_page != null)
+    private async Task SetLines(int count)
+    {
+        foreach (Creature reader in Readers())
         {
-            _page.FollowUpState = _quill;
+            SetLinesPower? lines = reader.GetPower<SetLinesPower>();
+            if (lines == null)
+            {
+                await ApplyPower<SetLinesPower>(reader, count);
+            }
+            else if (lines.Amount != count)
+            {
+                await PowerCmd.ModifyAmount(new ThrowingPlayerChoiceContext(), lines, count - lines.Amount, Creature, null, false);
+            }
         }
+    }
 
-        if (_margin != null)
+    private List<Creature> Readers() => CombatState.PlayerCreatures.Where(creature => creature.IsAlive && creature.IsPlayer).ToList();
+
+    private async Task Redline(int count)
+    {
+        foreach (Creature reader in Readers())
         {
-            _margin.FollowUpState = _quill;
+            await ApplyPower<RedlinePower>(reader, count);
         }
-
-        await ApplyStrength(2);
     }
 
     private async Task Line(IReadOnlyList<Creature> targets)
     {
-        await Strike(LineDamage, animation: "Skill1", sfx: "e_imp_magic_m", effect: "common_magic_hit_01_m");
-        foreach (Creature foe in targets.Where(creature => creature.IsAlive))
-        {
-            await ApplyPower<InkPower>(foe, 1);
-        }
-
-        await EnrageIfNeeded();
-    }
-
-    private async Task Page(IReadOnlyList<Creature> targets)
-    {
-        await Strike(PageDamage, animation: "Skill2", sfx: "e_imp_magic_m", effect: "common_magic_hit_01_m");
-        foreach (Creature foe in targets.Where(creature => creature.IsAlive))
-        {
-            await ApplyPower<InkPower>(foe, 2);
-        }
-
-        await EnrageIfNeeded();
+        await Splash(targets, LineDamage, 1, "Skill1", 1);
+        TurnPageIfWounded();
     }
 
     private async Task Margin(IReadOnlyList<Creature> targets)
     {
         PlayCast();
-        await GainBlock(14);
-        await EnrageIfNeeded();
+        await GainBlock(20);
+        await ApplyStrength(1);
+        await Redline(2);
+        await Scrap(targets, 1);
+        TurnPageIfWounded();
+    }
+
+    private async Task Page(IReadOnlyList<Creature> targets)
+    {
+        await Splash(targets, PageDamage, 3, "Attack", 2);
+        TurnPageIfWounded();
+    }
+
+    private async Task Climax(IReadOnlyList<Creature> targets)
+    {
+        await Strike(ClimaxDamage, animation: "Skill2", sfx: "e_imp_magic_m", effect: "common_magic_hit_01_m");
+        TurnPageIfWounded();
+    }
+
+    // 另起一章：停一拍不打人，身上的负面效果一笔勾销。
+    private async Task NewChapter(IReadOnlyList<Creature> targets)
+    {
+        _rewritten = true;
+        PlayCast();
+        foreach (PowerModel power in Creature.Powers.Where(power => power.Type == PowerType.Debuff).ToList())
+        {
+            await PowerCmd.Remove(power);
+        }
+
+        await GainBlock(35);
+        await ApplyStrength(3);
+        await SetLines(LinesLater);
+        await Scrap(targets, 2);
+    }
+
+    // 挡住了就溅不上墨。
+    private async Task Splash(IReadOnlyList<Creature> targets, int damage, int hits, string animation, int ink)
+    {
+        Dictionary<Creature, int> before = targets.ToDictionary(foe => foe, foe => foe.CurrentHp);
+        await Strike(damage, hits, animation, sfx: "e_imp_magic_m", effect: "common_magic_hit_01_m");
+        foreach (Creature foe in targets.Where(foe => foe.IsAlive && foe.CurrentHp < before[foe]))
+        {
+            await ApplyPower<InkPower>(foe, ink);
+        }
+    }
+
+    // 写坏的稿子扔给你：占手牌，也能拿来擦墨。
+    private async Task Scrap(IReadOnlyList<Creature> targets, int count)
+    {
+        List<Creature> readers = targets.Where(foe => foe.IsAlive).ToList();
+        if (!CanSummon || readers.Count == 0)
+        {
+            return;
+        }
+
+        await CardPileCmd.AddToCombatAndPreview<ScrappedDraft>(readers, PileType.Draw, count, null, CardPilePosition.Random);
     }
 
     private async Task Quill(IReadOnlyList<Creature> targets)
     {
-        await Strike(QuillDamage, 3, sfx: "e_imp_magic_m", effect: "common_magic_hit_01_m");
+        await Strike(QuillDamage, 4, sfx: "e_imp_magic_m", effect: "common_magic_hit_01_m");
     }
 
     private async Task Revise(IReadOnlyList<Creature> targets)
     {
-        await Strike(PageDamage, animation: "Skill1", sfx: "e_imp_magic_m", effect: "common_magic_hit_01_m");
-        foreach (Creature foe in targets.Where(creature => creature.IsAlive))
-        {
-            await ApplyPower<InkPower>(foe, 2);
-        }
+        await Splash(targets, ReviseDamage, 1, "Skill1", 2);
+        await Redline(2);
+        await Scrap(targets, 1);
     }
 
     public override CreatureAnimator GenerateAnimator(MegaSprite controller)
