@@ -1,6 +1,7 @@
 """Build map-node and run-history icons from spine atlas regions we already ship."""
 
 import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -66,7 +67,33 @@ def publish(name: str, image: Image.Image) -> None:
 
 
 def main() -> None:
+    posed = {
+        "colossus_boss_icon": "enemy_2003_rockman",
+        "jet_boss_icon": "enemy_2004_balloon",
+        "fallen_knights_boss_icon": "enemy_1101_plkght",
+        "snow_pair_boss_icon": "enemy_2014_csicer",
+        "wandering_puppet_boss_icon": "enemy_2013_csbot",
+        "the_abandoned_boss_icon": "enemy_2005_axetro",
+        "lucien_boss_icon": "enemy_2016_csphtm",
+        "sad_lock_boss_icon": "enemy_2018_csdoll",
+        "mouthpiece_boss_icon": "enemy_2019_cshost",
+        "playwright_boss_icon": "enemy_2020_cswrtr",
+    }
+    from spine_pose import keep_character, render_setup
+    import prepare_client_spines as spines
+
+    packed = SPINES
+    for name, enemy in posed.items():
+        skel, _atlas = spines.find_source(enemy)
+        atlas_text = json.loads((packed / enemy / f"{enemy}.atlas.spatlas").read_text(encoding="utf-8"))["atlas_data"]
+        pose = keep_character(render_setup(skel, atlas_text, packed / enemy / f"{enemy}.png"))
+        icon = fit(pose)
+        publish(name, icon)
+        publish(name.replace("_icon", "_icon_outline"), halo(icon))
+        print(name, pose.size)
     for name, crop_args in CROPS.items():
+        if name in posed:
+            continue
         icon = fit(crop(*crop_args))
         publish(name, icon)
         publish(name.replace("_icon", "_icon_outline"), halo(icon))

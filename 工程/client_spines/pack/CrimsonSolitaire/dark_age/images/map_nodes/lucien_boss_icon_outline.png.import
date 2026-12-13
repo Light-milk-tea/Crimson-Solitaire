@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://CrimsonSolitaire/_imported/lucien_boss_icon_outline.png-07d0a94d26033a15bd51a19808e40d2f.ctex"
+path="res://CrimsonSolitaire/_imported/lucien_boss_icon_outline.png-42383153ffca95e10d820205f53bf31d.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +10,7 @@ metadata={
 [deps]
 
 source_file="res://CrimsonSolitaire/dark_age/images/map_nodes/lucien_boss_icon_outline.png"
-dest_files=["res://CrimsonSolitaire/_imported/lucien_boss_icon_outline.png-07d0a94d26033a15bd51a19808e40d2f.ctex"]
+dest_files=["res://CrimsonSolitaire/_imported/lucien_boss_icon_outline.png-42383153ffca95e10d820205f53bf31d.ctex"]
 
 [params]
 

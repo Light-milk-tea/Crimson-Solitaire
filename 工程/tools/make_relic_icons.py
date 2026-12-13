@@ -27,6 +27,10 @@ NAMES = {
     "rogue_1_relic_m01": "right_migratory_eye",
     "rogue_1_relic_m02": "left_migratory_eye",
     "rogue_1_relic_m16": "broken_doll",
+    "rogue_1_relic_m13": "kand_flower",
+    "rogue_1_relic_m07": "friendship_proof",
+    "rogue_1_relic_m21": "epiphany",
+    "rogue_1_relic_m15": "beauty_and_ugliness",
 }
 
 
