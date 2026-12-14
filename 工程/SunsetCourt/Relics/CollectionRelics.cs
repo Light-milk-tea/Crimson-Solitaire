@@ -9,6 +9,8 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Saves.Runs;
 using MegaCrit.Sts2.Core.ValueProps;
+using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Models.Powers;
 using STS2RitsuLib.Scaffolding.Content;
 
 namespace CrimsonSolitaire.SunsetCourt.Relics;
@@ -24,13 +26,13 @@ public sealed class KandFlower : ModRelicTemplate
 
     public override async Task BeforeSideTurnStart(PlayerChoiceContext choiceContext, CombatSide side, IReadOnlyList<Creature> participants, ICombatState combatState)
     {
-        if (!IsMutable || side != CombatSide.Player || Owner.Creature.IsDead)
+        if (!IsMutable || !participants.Contains(Owner.Creature) || Owner.Creature.IsDead || Owner.PlayerCombatState!.TurnNumber > 3)
         {
             return;
         }
 
         Flash();
-        await CreatureCmd.Heal(Owner.Creature, 3);
+        await CreatureCmd.Heal(Owner.Creature, 2);
     }
 }
 
@@ -64,24 +66,19 @@ public sealed class Epiphany : ModRelicTemplate
         "res://CrimsonSolitaire/images/relics/epiphany_outline.png",
         "res://CrimsonSolitaire/images/relics/epiphany.png");
 
-    public override decimal ModifyDamageMultiplicative(Creature? target, decimal amount, ValueProp props, Creature? dealer, CardModel? cardSource, CardPlay? cardPlay)
+    protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromPower<StrengthPower>(), HoverTipFactory.FromPower<DexterityPower>(), HoverTipFactory.ForEnergy(this)];
+
+    public override async Task AfterSideTurnStart(CombatSide side, IReadOnlyList<Creature> participants, ICombatState combatState)
     {
-        if (!IsMutable || dealer != Owner.Creature || amount <= 0m || (props & ValueProp.Move) == 0)
+        if (!participants.Contains(Owner.Creature) || Owner.PlayerCombatState!.TurnNumber > 1)
         {
-            return 1m;
+            return;
         }
 
-        return 1.05m;
-    }
-
-    public override decimal ModifyBlockMultiplicative(Creature target, decimal amount, ValueProp props, CardModel? cardSource, CardPlay? cardPlay)
-    {
-        if (!IsMutable || target != Owner.Creature || amount <= 0m)
-        {
-            return 1m;
-        }
-
-        return 1.05m;
+        Flash();
+        await PlayerCmd.GainEnergy(1, Owner);
+        await PowerCmd.Apply<StrengthPower>(new ThrowingPlayerChoiceContext(), Owner.Creature, 1, Owner.Creature, null);
+        await PowerCmd.Apply<DexterityPower>(new ThrowingPlayerChoiceContext(), Owner.Creature, 1, Owner.Creature, null);
     }
 }
 
