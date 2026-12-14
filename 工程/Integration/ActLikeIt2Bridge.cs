@@ -57,7 +57,7 @@ internal static class ActLikeIt2Bridge
             int number = model.Index + 1;
             if (registryType == null)
             {
-                Log.Info($"[CrimsonSolitaire] 没有 Act Like It 2，第 {number} 幕变体会和原版幕随机出现。", 2);
+                Log.Info($"[CrimsonSolitaire] 没有 Act Like It 2，第 {number} 幕固定用本作的，不再出现原版幕。", 2);
                 continue;
             }
 

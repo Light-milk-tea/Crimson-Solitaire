@@ -1,4 +1,3 @@
-// 从 2026-11-04 成品 DLL 反编译还原，不是原始文件。
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Random;

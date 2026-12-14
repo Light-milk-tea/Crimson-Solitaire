@@ -1,0 +1,12 @@
+{
+  "DREAD.CRIMSON_SOLITAIRE_COLOSSUS.description": "你在每场战斗的第一回合最多打出[red]4[/red]张牌。",
+  "DREAD.CRIMSON_SOLITAIRE_DEJA_VU.description": "在每场战斗开始时，在你的[gold]抽牌堆[/gold]中洗入一张[gold]D12[/gold]。",
+  "DREAD.CRIMSON_SOLITAIRE_JET.description": "在每场战斗开始时，被偷走[red]8[/red][gold]金币[/gold]。",
+  "DREAD.CRIMSON_SOLITAIRE_SNOW_PAIR.description": "在每场战斗开始时，在你的[gold]抽牌堆[/gold]中洗入一张[gold]冻结[/gold]。",
+  "DREAD.CRIMSON_SOLITAIRE_WANDERING_PUPPET.description": "所有敌人获得[blue]2[/blue]层[gold]未阻挡的旋律[/gold]。",
+  "DREAD.CRIMSON_SOLITAIRE_ABANDONED.description": "你在战斗开始时拥有[red]2[/red]层[gold]易伤[/gold]。",
+  "DREAD.CRIMSON_SOLITAIRE_LUCIEN.description": "所有敌人获得[gold]幻纱[/gold]。",
+  "DREAD.CRIMSON_SOLITAIRE_SAD_LOCK.description": "所有敌人获得[blue]3[/blue]层[gold]荆棘[/gold]。",
+  "DREAD.CRIMSON_SOLITAIRE_MOUTHPIECE.description": "在每场战斗开始时，在你的[gold]抽牌堆[/gold]中洗入[blue]2[/blue]张[gold]眩晕[/gold]。",
+  "DREAD.CRIMSON_SOLITAIRE_PLAYWRIGHT.description": "你在战斗开始时拥有[red]3[/red]层[gold]墨迹[/gold]。"
+}

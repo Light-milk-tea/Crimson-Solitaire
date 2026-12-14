@@ -1,4 +1,3 @@
-// 从 2026-11-04 成品 DLL 反编译还原，不是原始文件。
 using CrimsonSolitaire.Acts;
 using CrimsonSolitaire.SunsetCourt.Encounters;
 using CrimsonSolitaire.SunsetCourt.Events;
@@ -26,13 +25,13 @@ public sealed class SunsetCourtAct : SolitaireActTemplate<Underdocks>
 	public override IEnumerable<EncounterModel> BossDiscoveryOrder => [
 		ModelDb.Encounter<ColossusBoss>(),
 		ModelDb.Encounter<JetBoss>(),
-		ModelDb.Encounter<FallenKnightsBoss>()];
+		ModelDb.Encounter<DejaVuBoss>()];
 
 	public override IEnumerable<EventModel> AllEvents => EventRoster.Models(EventRoster.ActOne);
 
 	public override bool IsUnlocked(UnlockState unlockState)
 	{
-		return unlockState.NumberOfRuns > 0;
+		return true;
 	}
 
 	public override IEnumerable<EncounterModel> GenerateAllEncounters()

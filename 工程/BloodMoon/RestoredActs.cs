@@ -1,4 +1,3 @@
-// 从 2026-11-04 成品 DLL 反编译还原，不是原始文件。
 using CrimsonSolitaire.Acts;
 using CrimsonSolitaire.BloodMoon.Encounters;
 using CrimsonSolitaire.SunsetCourt.Events;

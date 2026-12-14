@@ -1,0 +1,12 @@
+{
+  "DREAD.CRIMSON_SOLITAIRE_COLOSSUS.description": "You can play at most [red]4[/red] cards on the first turn of each combat.",
+  "DREAD.CRIMSON_SOLITAIRE_DEJA_VU.description": "At the start of each combat, shuffle a [gold]D12[/gold] into your [gold]Draw Pile[/gold].",
+  "DREAD.CRIMSON_SOLITAIRE_JET.description": "At the start of each combat, [red]8[/red] [gold]Gold[/gold] is stolen from you.",
+  "DREAD.CRIMSON_SOLITAIRE_SNOW_PAIR.description": "At the start of each combat, shuffle a [gold]Frozen[/gold] into your [gold]Draw Pile[/gold].",
+  "DREAD.CRIMSON_SOLITAIRE_WANDERING_PUPPET.description": "All enemies gain [blue]2[/blue] [gold]Unblocked Melody[/gold].",
+  "DREAD.CRIMSON_SOLITAIRE_ABANDONED.description": "You start combat with [red]2[/red] [gold]Vulnerable[/gold].",
+  "DREAD.CRIMSON_SOLITAIRE_LUCIEN.description": "All enemies gain [gold]Phantom Veil[/gold].",
+  "DREAD.CRIMSON_SOLITAIRE_SAD_LOCK.description": "All enemies gain [blue]3[/blue] [gold]Thorns[/gold].",
+  "DREAD.CRIMSON_SOLITAIRE_MOUTHPIECE.description": "At the start of each combat, shuffle [blue]2[/blue] [gold]Dazed[/gold] into your [gold]Draw Pile[/gold].",
+  "DREAD.CRIMSON_SOLITAIRE_PLAYWRIGHT.description": "You start combat with [red]3[/red] [gold]Ink[/gold]."
+}
