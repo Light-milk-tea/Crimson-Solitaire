@@ -313,6 +313,20 @@ default_mix = 0.1
         ("sicilian", "enemy_1055_ganman"),
         ("bruiser", "enemy_1056_ganwar"),
         ("veteran_bruiser", "enemy_1056_ganwar_2"),
+        ("winter_hound", "enemy_1087_ltwolf"),
+        ("mortar_gunner", "enemy_1024_mortar"),
+        ("ghost_leader", "enemy_1026_aghost"),
+        ("fistblade", "enemy_1032_katar"),
+        ("prisoner", "enemy_1116_liprr"),
+        ("archer_prisoner", "enemy_1117_liiprr"),
+        ("phalanx", "enemy_1169_duphx"),
+        ("gravestone", "enemy_1172_dugago"),
+        ("colossus", "enemy_2003_rockman"),
+        ("jet", "enemy_2004_balloon"),
+        ("rat_king", "enemy_1509_mousek"),
+        ("jesselton", "enemy_1516_jakill"),
+        ("mouthpiece", "enemy_2019_cshost"),
+        ("playwright", "enemy_2020_cswrtr"),
     ]
     layout = {
         "snow_doe": (0.42, "Idle01", 170),
@@ -331,6 +345,20 @@ default_mix = 0.1
         "sicilian": (0.62, "Idle", 100),
         "bruiser": (0.62, "Idle", 100),
         "veteran_bruiser": (0.64, "Idle", 110),
+        "winter_hound": (0.62, "Idle", 90),
+        "mortar_gunner": (0.58, "Idle_1", 110),
+        "ghost_leader": (0.6, "Idle", 100),
+        "fistblade": (0.62, "Idle", 100),
+        "prisoner": (0.6, "Idle", 90),
+        "archer_prisoner": (0.6, "Idle", 90),
+        "phalanx": (0.56, "Idle", 110),
+        "gravestone": (0.48, "Idle", 140),
+        "colossus": (0.38, "Idle", 180),
+        "jet": (0.58, "Idle", 100),
+        "rat_king": (0.46, "Idle", 140),
+        "jesselton": (0.52, "C1_Idle", 110),
+        "mouthpiece": (0.48, "Idle", 130),
+        "playwright": (0.48, "Idle", 120),
     }
     for scene_name, enemy_id in extras:
         try:
@@ -381,6 +409,10 @@ default_mix = 0.1
         scene_file.write_text(default_scene(scene_name, res_tres, scale, preview, half_width), encoding="utf-8")
         replaced.append({"scene": scene_out, "enemy": enemy_id, "pages": pages})
         print(f"ok {enemy_id} {scene_out}")
+    host_tres = f"res://{MOD}/spines/trap_054_dancdol/trap_054_dancdol_skel_data.tres"
+    announcer_out = OUT / "pack" / MOD / "dark_age" / "scenes" / "creature_visuals" / "announcer.tscn"
+    announcer_out.parent.mkdir(parents=True, exist_ok=True)
+    announcer_out.write_text(default_scene("announcer", host_tres, 0.5, "Idle", 90), encoding="utf-8")
     (OUT / "replaced.json").write_text(json.dumps({"enemies": replaced, "missing": missing}, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"replaced {len(replaced)} missing {len(missing)}")
     for item in missing:

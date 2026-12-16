@@ -143,6 +143,7 @@ MUSIC = [
     "m_bat_rglk1normal2_loop",
     "m_bat_rglk1csghost_loop",
     "m_sys_rglk1secretstage_loop",
+    "m_bat_cswrtr_loop",
 ]
 
 
@@ -408,16 +409,18 @@ def add_client_spines(files):
     pack_root = os.path.join(ROOT, "client_spines", "pack")
     if not os.path.isdir(pack_root):
         return
-    have = {path for path, _ in files}
+    index = {path: i for i, (path, _) in enumerate(files)}
     for directory, _, names in os.walk(pack_root):
         for name in names:
             full = os.path.join(directory, name)
             relative = os.path.relpath(full, pack_root).replace("\\", "/")
-            if relative in have:
-                continue
             with open(full, "rb") as handle:
-                files.append((relative, handle.read()))
-            have.add(relative)
+                data = handle.read()
+            if relative in index:
+                files[index[relative]] = (relative, data)
+            else:
+                index[relative] = len(files)
+                files.append((relative, data))
 
 
 def main():
