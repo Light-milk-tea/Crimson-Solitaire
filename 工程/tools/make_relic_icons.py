@@ -1,4 +1,4 @@
-"""Pack the official Phantom relic sprites used by the three event relics."""
+"""Pack the official Phantom relic sprites used by the event relics."""
 
 import hashlib
 import sys
@@ -17,9 +17,11 @@ from prepare_client_spines import write_ctex, write_png_import
 
 compression.DECOMPRESSION_MAP[CompressionFlags.LZHAM] = lz4ak.decompress_lz4ak
 
-BUNDLE = Path(
-    r"C:\downloadapps\Hypergryph Launcher\games\Arknights\Arknights_Data\StreamingAssets\AB\Windows\spritepack\ui_roguelike_topic_item_h1_rogue_1_0.ab"
+SPRITEPACK = Path(
+    r"C:\downloadapps\Hypergryph Launcher\games\Arknights\Arknights_Data\StreamingAssets\AB\Windows\spritepack"
 )
+# The client appends a content hash to the bundle name, so match by prefix.
+BUNDLE = next(SPRITEPACK.glob("ui_roguelike_topic_item_h1_rogue_1_0*.ab"))
 OUT = TOOLS.parent / "client_spines" / "pack" / "CrimsonSolitaire" / "images" / "relics"
 IMPORTED = TOOLS.parent / "client_spines" / "pack" / "CrimsonSolitaire" / "_imported"
 
@@ -27,6 +29,9 @@ NAMES = {
     "rogue_1_relic_m01": "right_migratory_eye",
     "rogue_1_relic_m02": "left_migratory_eye",
     "rogue_1_relic_m16": "broken_doll",
+    "rogue_1_relic_m18": "blank_will",
+    "rogue_1_relic_n01": "dance_of_the_condemned",
+    "rogue_1_relic_n02": "first_page",
     "rogue_1_relic_m13": "kand_flower",
     "rogue_1_relic_m07": "friendship_proof",
     "rogue_1_relic_m21": "epiphany",

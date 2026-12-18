@@ -1,7 +1,14 @@
-"""Build map-node and run-history icons from spine atlas regions we already ship."""
+"""首领在地图和历史记录里的头像，用游戏里真实的待机姿势做。
+
+骨架的静止姿势不能用：头发、五官要靠动作才挂上去，剧作家会变成光头。
+先在测试台跑 {"Measure":true}，它把每只怪单独画到透明画布上，再：
+
+    python make_boss_icons.py <bench_xxx 目录>
+
+W 的头像是单独做的，这里不碰。
+"""
 
 import hashlib
-import json
 import sys
 from pathlib import Path
 
@@ -16,24 +23,18 @@ OUT = ROOT / "client_spines" / "pack" / "CrimsonSolitaire" / "dark_age" / "image
 IMPORTED = ROOT / "client_spines" / "pack" / "CrimsonSolitaire" / "_imported"
 MOD = "CrimsonSolitaire"
 
-# Atlas xy is top-left, except the doll head crop which was checked by eye.
-CROPS = {
-    "snow_pair_boss_icon": ("enemy_2014_csicer", 163, 268, 61, 59, False, False),
-    "wandering_puppet_boss_icon": ("enemy_2013_csbot", 2, 84, 84, 87, False, False),
-    "the_abandoned_boss_icon": ("enemy_2005_axetro", 2, 382, 115, 124, False, False),
-    "lucien_boss_icon": ("enemy_2016_csphtm", 2, 787, 260, 235, False, False),
-    "sad_lock_boss_icon": ("enemy_2018_csdoll", 2, 922, 285, 228, False, True),
-    "fallen_knights_boss_icon": ("enemy_1103_wdkght_2", 2, 60, 63, 56, True, False),
+# 头像: (测试台里的怪, 从头顶往下取多少)。人形的只取半身，缩小了才看得清脸。
+BOSSES = {
+    "colossus_boss_icon": ("LOST_COLOSSUS", 0.7),
+    "jet_boss_icon": ("JET_MAN", 0.62),
+    "snow_pair_boss_icon": ("SNOW_DOE", 0.6),
+    "wandering_puppet_boss_icon": ("WANDERING_PUPPET", 0.62),
+    "the_abandoned_boss_icon": ("ABANDONED", 0.6),
+    "lucien_boss_icon": ("LUCIEN", 0.6),
+    "sad_lock_boss_icon": ("SAD_LOCK", 1),
+    "mouthpiece_boss_icon": ("MOUTHPIECE", 0.5),
+    "playwright_boss_icon": ("PLAYWRIGHT", 0.5),
 }
-
-
-def crop(enemy: str, x: int, y: int, w: int, h: int, rotated: bool, from_bottom: bool) -> Image.Image:
-    image = Image.open(SPINES / enemy / f"{enemy}.png").convert("RGBA")
-    top = image.height - (y + h) if from_bottom else y
-    piece = image.crop((x, top, x + w, top + h))
-    if rotated:
-        piece = piece.transpose(Image.Transpose.ROTATE_270)
-    return piece
 
 
 def fit(piece: Image.Image) -> Image.Image:
@@ -67,37 +68,22 @@ def publish(name: str, image: Image.Image) -> None:
 
 
 def main() -> None:
-    posed = {
-        "colossus_boss_icon": "enemy_2003_rockman",
-        "jet_boss_icon": "enemy_2004_balloon",
-        "fallen_knights_boss_icon": "enemy_1101_plkght",
-        "snow_pair_boss_icon": "enemy_2014_csicer",
-        "wandering_puppet_boss_icon": "enemy_2013_csbot",
-        "the_abandoned_boss_icon": "enemy_2005_axetro",
-        "lucien_boss_icon": "enemy_2016_csphtm",
-        "sad_lock_boss_icon": "enemy_2018_csdoll",
-        "mouthpiece_boss_icon": "enemy_2019_cshost",
-        "playwright_boss_icon": "enemy_2020_cswrtr",
-    }
-    from spine_pose import keep_character, render_setup
-    import prepare_client_spines as spines
-
-    packed = SPINES
-    for name, enemy in posed.items():
-        skel, _atlas = spines.find_source(enemy)
-        atlas_text = json.loads((packed / enemy / f"{enemy}.atlas.spatlas").read_text(encoding="utf-8"))["atlas_data"]
-        pose = keep_character(render_setup(skel, atlas_text, packed / enemy / f"{enemy}.png"))
-        icon = fit(pose)
+    folder = Path(sys.argv[1])
+    for name, (monster, part) in BOSSES.items():
+        shot = next(path for path in sorted(folder.glob("*.png")) if monster in path.stem)
+        pose = Image.open(shot).convert("RGBA")
+        solid = pose.getchannel("A").point(lambda a: 255 if a > 40 else 0)
+        left, top, right, bottom = solid.getbbox()
+        bust = pose.crop((left, top, right, top + int((bottom - top) * part)))
+        # 伸到两边的武器会把脸挤小，以头为中心收窄。
+        if part < 1:
+            head = bust.crop((0, 0, bust.width, bust.height // 2)).getchannel("A").getbbox()
+            middle, half = (head[0] + head[2]) // 2, int(bust.height * 0.62)
+            bust = bust.crop((max(0, middle - half), 0, min(bust.width, middle + half), bust.height))
+        icon = fit(bust.crop(bust.getbbox()))
         publish(name, icon)
         publish(name.replace("_icon", "_icon_outline"), halo(icon))
-        print(name, pose.size)
-    for name, crop_args in CROPS.items():
-        if name in posed:
-            continue
-        icon = fit(crop(*crop_args))
-        publish(name, icon)
-        publish(name.replace("_icon", "_icon_outline"), halo(icon))
-        print(name)
+        print(name, shot.name)
 
 
 if __name__ == "__main__":
