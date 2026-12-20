@@ -1,0 +1,6 @@
+[gd_scene load_steps=1 format=3]
+
+[node name="A" type="TextureRect"]
+mouse_filter = 2
+offset_right = 0.0
+offset_bottom = 0.0

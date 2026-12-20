@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/backgrounds/overgrowth/overgrowth_background.tscn" id="1_base"]
+
+[node name="Act2HallBackground" instance=ExtResource("1_base")]
+
+[node name="fireflies" parent="."]
+color = Color(0.72, 0.8, 0.9, 1)
+amount = 26
