@@ -1,8 +1,8 @@
 {
-  "CRIMSON_SOLITAIRE_CARD_C4.title": "C4",
-  "CRIMSON_SOLITAIRE_CARD_C4.description": "Deal {Damage} damage.\nAt the end of your turn, if this card is still in your hand, take {Explosion} damage.",
   "CRIMSON_SOLITAIRE_CARD_FROZEN.title": "Frozen",
-  "CRIMSON_SOLITAIRE_CARD_FROZEN.description": "Unplayable. Retain.",
-  "CRIMSON_SOLITAIRE_CARD_ORIGINIUM_CRYSTAL.title": "Originium Crystal",
-  "CRIMSON_SOLITAIRE_CARD_ORIGINIUM_CRYSTAL.description": "At the end of your turn, if this card is still in your hand, lose {HpLoss} HP."
+  "CRIMSON_SOLITAIRE_CARD_FROZEN.description": "Shatter it to stop [gold]Icebreak[/gold] from boosting damage against you.",
+  "CRIMSON_SOLITAIRE_CARD_D12.title": "D12",
+  "CRIMSON_SOLITAIRE_CARD_D12.description": "Deal {Damage:diff()} damage.\nIf still in your [gold]Hand[/gold] after [blue]{Fuse}[/blue] {Fuse:plural:turn|turns}, it explodes and you take [blue]{Blast}[/blue] damage.",
+  "CRIMSON_SOLITAIRE_CARD_SCRAPPED_DRAFT.title": "Scrapped Draft",
+  "CRIMSON_SOLITAIRE_CARD_SCRAPPED_DRAFT.description": "Remove all [gold]Ink[/gold] from yourself."
 }

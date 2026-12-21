@@ -1,8 +1,8 @@
 {
-  "CRIMSON_SOLITAIRE_CARD_C4.title": "C4",
-  "CRIMSON_SOLITAIRE_CARD_C4.description": "造成 {Damage} 点伤害。\n回合结束时，如果这张牌还在手牌里，对你造成 {Explosion} 点伤害。",
   "CRIMSON_SOLITAIRE_CARD_FROZEN.title": "冻结",
-  "CRIMSON_SOLITAIRE_CARD_FROZEN.description": "不能打出。保留。",
-  "CRIMSON_SOLITAIRE_CARD_ORIGINIUM_CRYSTAL.title": "源石结晶",
-  "CRIMSON_SOLITAIRE_CARD_ORIGINIUM_CRYSTAL.description": "回合结束时，如果这张牌还在手牌里，失去 {HpLoss} 点生命。"
+  "CRIMSON_SOLITAIRE_CARD_FROZEN.description": "敲碎它，解除[gold]破冰[/gold]对你的额外伤害。",
+  "CRIMSON_SOLITAIRE_CARD_D12.title": "D12",
+  "CRIMSON_SOLITAIRE_CARD_D12.description": "造成{Damage:diff()}点伤害。\n[blue]{Fuse}[/blue]回合后若仍在[gold]手牌[/gold]中，则爆炸，使你受到[blue]{Blast}[/blue]点伤害。",
+  "CRIMSON_SOLITAIRE_CARD_SCRAPPED_DRAFT.title": "拙劣的手稿",
+  "CRIMSON_SOLITAIRE_CARD_SCRAPPED_DRAFT.description": "移除你身上的所有[gold]墨迹[/gold]。"
 }
