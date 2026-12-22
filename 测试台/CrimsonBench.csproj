@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>CrimsonBench</AssemblyName>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>$(TEMP)\cs_audit\sandbox\mods\CrimsonBench\</OutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="sts2" HintPath="C:\downloadapps\sssteam\steamapps\common\Slay the Spire 2\data_sts2_windows_x86_64\sts2.dll" Private="false" />
+    <Reference Include="GodotSharp" HintPath="C:\downloadapps\sssteam\steamapps\common\Slay the Spire 2\data_sts2_windows_x86_64\GodotSharp.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="C:\downloadapps\sssteam\steamapps\common\Slay the Spire 2\data_sts2_windows_x86_64\0Harmony.dll" Private="false" />
+    <None Include="CrimsonBench.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

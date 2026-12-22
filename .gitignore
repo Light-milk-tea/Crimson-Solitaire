@@ -1,6 +1,8 @@
 工程/obj/
 工程/bin/
-工程/tools/__pycache__/
+测试台/obj/
+测试台/bin/
+__pycache__/
 .vs/
 *.user
 

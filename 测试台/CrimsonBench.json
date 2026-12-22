@@ -1,0 +1,11 @@
+{
+  "id": "CrimsonBench",
+  "name": "Crimson Bench",
+  "author": "dev",
+  "description": "Sandbox-only combat bench. Never ship this.",
+  "version": "0.0.1",
+  "has_pck": false,
+  "has_dll": true,
+  "affects_gameplay": true,
+  "dependencies": []
+}
