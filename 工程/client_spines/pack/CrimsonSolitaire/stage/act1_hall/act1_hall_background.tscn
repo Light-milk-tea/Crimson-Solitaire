@@ -5,5 +5,5 @@
 [node name="Act1HallBackground" instance=ExtResource("1_base")]
 
 [node name="fireflies" parent="."]
-color = Color(0.9, 0.52, 0.22, 1)
+color = Color(0.95, 0.55, 0.28, 1)
 amount = 14

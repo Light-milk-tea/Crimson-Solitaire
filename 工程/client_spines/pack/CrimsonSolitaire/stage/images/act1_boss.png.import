@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://CrimsonSolitaire/stage/_imported/act1_boss.png-6b72862f00c7a583a724e60027db2450.ctex"
+path="res://CrimsonSolitaire/stage/_imported/act1_boss.png-2e39a37eb93c769022adfb933379c96a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +10,7 @@ metadata={
 [deps]
 
 source_file="res://CrimsonSolitaire/stage/images/act1_boss.png"
-dest_files=["res://CrimsonSolitaire/stage/_imported/act1_boss.png-6b72862f00c7a583a724e60027db2450.ctex"]
+dest_files=["res://CrimsonSolitaire/stage/_imported/act1_boss.png-2e39a37eb93c769022adfb933379c96a.ctex"]
 
 [params]
 
